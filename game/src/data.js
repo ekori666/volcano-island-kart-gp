@@ -1,11 +1,11 @@
-// Game content: the 8 racers, the 6 items, and the 3 original tracks (Volcano Island sunset,
+// Game content: the 12 racers, the 8 items, and the 5 tracks (Volcano Island sunset,
 // Coral Coast day, Ember Night GP). buildTrack turns a track design into road segments,
 // roadside props, item box rows, boost pads and a minimap outline. The marketed counts are
 // asserted against the real arrays at the bottom of this file.
 
 import { COUNTS, LAPS, SEG_LEN, smoothstep } from './config.js';
 
-/** The 8 racers: you plus 7 rivals, each with its own colors and AI skill (0..1). */
+/** The 12 racers: you plus 11 rivals, each with its own colors and AI skill (0..1). */
 export const RACERS = [
   { id: 'koa', name: 'KOA', role: 'YOU', color: '#ff5a1f', dark: '#9c2c0b', trim: '#ffd23f', helmet: '#fff1d6', number: 1, skill: 1.0 },
   { id: 'lani', name: 'LANI', role: 'Wave Rider', color: '#2f8fff', dark: '#123f8c', trim: '#bfe9ff', helmet: '#e8f6ff', number: 7, skill: 0.972 },
@@ -15,9 +15,13 @@ export const RACERS = [
   { id: 'kea', name: 'KEA', role: 'Reef Racer', color: '#ff4fa3', dark: '#8f1654', trim: '#ffd6ea', helmet: '#fff0f7', number: 44, skill: 0.928 },
   { id: 'rangi', name: 'RANGI', role: 'Tide Master', color: '#22d3ee', dark: '#0a6172', trim: '#d5fbff', helmet: '#effdff', number: 58, skill: 0.948 },
   { id: 'hoku', name: 'HOKU', role: 'Night Owl', color: '#e6ecf7', dark: '#56678a', trim: '#ffb347', helmet: '#fff4d9', number: 71, skill: 0.915 },
+  { id: 'iwa', name: 'IWA', role: 'Stone Breaker', color: '#7bd67b', dark: '#2f6b2f', trim: '#d8ffd8', helmet: '#f6fff6', number: 88, skill: 0.935 },
+  { id: 'piko', name: 'PIKO', role: 'Wind Catcher', color: '#9fd3ff', dark: '#2a6fa0', trim: '#e8f7ff', helmet: '#fbfeff', number: 14, skill: 0.962 },
+  { id: 'suri', name: 'SURI', role: 'Crystal Ace', color: '#c9a6ff', dark: '#5a33a0', trim: '#f0e6ff', helmet: '#faf6ff', number: 27, skill: 0.981 },
+  { id: 'kaleo', name: 'KALEO', role: 'Jungle Scout', color: '#ff9f43', dark: '#8a4a00', trim: '#ffe7c9', helmet: '#fff8ee', number: 51, skill: 0.92 },
 ];
 
-/** The 6 items. Names, art and effects are original to this game. */
+/** The 8 items. Names, art and effects are original to this game. */
 export const ITEMS = [
   { id: 'turbo', name: 'Meteor Boost', blurb: 'Rocket surge', color: '#ff8a1f', glow: '#ffe066' },
   { id: 'peel', name: 'Coconut Peel', blurb: 'Drop a trap', color: '#74d94b', glow: '#e2ffb8' },
@@ -25,9 +29,11 @@ export const ITEMS = [
   { id: 'star', name: 'Tiki Star', blurb: 'Shield + speed', color: '#ffe14a', glow: '#fff7c2' },
   { id: 'bolt', name: 'Storm Spark', blurb: 'Shrinks all rivals', color: '#6fd6ff', glow: '#e0f8ff' },
   { id: 'bomb', name: 'Lava Bomb', blurb: 'Blasts nearby racers', color: '#ff4a1f', glow: '#ffd0a8' },
+  { id: 'ghost', name: 'Ghost Phase', blurb: 'Invulnerable + speed', color: '#9de7ff', glow: '#e8fbff' },
+  { id: 'triple', name: 'Triple Boost', blurb: 'Three boost surges', color: '#b6ff6b', glow: '#e8ffc2' },
 ];
 
-/** Palette + layout designs for the 3 tracks. */
+/** Palette + layout designs for the 5 tracks. */
 export const TRACK_DEFS = [
   {
     id: 'volcano',
@@ -104,7 +110,59 @@ export const TRACK_DEFS = [
       groundA: '#2a1b3b', groundB: '#1d1230', groundLight: '#3a2752',
       rumbleA: '#ff8a1f', rumbleB: '#241330', roadA: '#271d37', roadB: '#1f172d',
       lane: '#ffd66b', edge: '#ff5d2e', fog: '#3d1a55',
-      smoke: '#3a2352', lava: '#ff8a1f', lavaGlow: '#ffd24a', accent: '#ff7a3c',
+      smoke: '#3a2352', lava: '#ff8a1f', lavaGlow: '#ffd24a',       accent: '#ff7a3c',
+    },
+  },
+  {
+    id: 'jungle',
+    name: 'Jungle Falls',
+    tagline: 'Lush river and waterfall run',
+    laps: LAPS,
+    length: 1500,
+    seed: 41,
+    night: false,
+    skyType: 'day',
+    volcano: false,
+    falls: 'waterfall',
+    accent: '#4fe07a',
+    curve: { k1: 6, k2: 10, a1: 1.55, a2: 0.72, p1: 0.9, p2: 2.8 },
+    hills: { k1: 3, k2: 5, a1: 760, a2: 400, p1: 0.6, p2: 1.9 },
+    props: ['palm', 'coral', 'pierPost', 'hut', 'waterfall', 'flag'],
+    palette: {
+      skyTop: '#6dd6ff', skyMid: '#a8f0c8', skyLow: '#fff7c8', horizon: '#e9fbff',
+      sun: '#fff7b8', sunGlow: '#ffe066', cloud: '#ffffff', cloudShade: '#cfeee0',
+      mountainFar: '#5fa87a', mountainNear: '#2f7a55',
+      seaBand: '#2fb8a8', seaShine: '#b8fff2',
+      groundA: '#5fa84a', groundB: '#4a8a38', groundLight: '#86d66a',
+      rumbleA: '#ff5a4f', rumbleB: '#fff6e8', roadA: '#5a5a70', roadB: '#4f4f64',
+      lane: '#ffffff', edge: '#ffe9a8', fog: '#d4f4ff',
+      smoke: '#d8f2ff', lava: '#4fe07a', lavaGlow: '#b8ffc2', accent: '#4fe07a',
+    },
+  },
+  {
+    id: 'crystal',
+    name: 'Crystal Lava Tube',
+    tagline: 'Bright cavern crystal run',
+    laps: LAPS,
+    length: 1520,
+    seed: 53,
+    night: false,
+    skyType: 'day',
+    volcano: false,
+    falls: 'lavafall',
+    accent: '#b07bff',
+    curve: { k1: 8, k2: 12, a1: 1.7, a2: 0.9, p1: 1.3, p2: 2.4 },
+    hills: { k1: 2, k2: 6, a1: 900, a2: 420, p1: 1.0, p2: 2.1 },
+    props: ['obsidian', 'lavaRock', 'brazier', 'tiki', 'rock', 'stand'],
+    palette: {
+      skyTop: '#9b7cff', skyMid: '#c9b0ff', skyLow: '#ffe2ff', horizon: '#f2e8ff',
+      sun: '#fff2ff', sunGlow: '#d9a6ff', cloud: '#ffffff', cloudShade: '#e6d8ff',
+      mountainFar: '#7a5cff', mountainNear: '#4a32a0',
+      seaBand: '#8a4cff', seaShine: '#e8d4ff',
+      groundA: '#6b5aa0', groundB: '#554580', groundLight: '#9a86d6',
+      rumbleA: '#ff5a4f', rumbleB: '#fff6e8', roadA: '#4a4268', roadB: '#3f395c',
+      lane: '#ffffff', edge: '#ffe9a8', fog: '#e8d8ff',
+      smoke: '#e8d8ff', lava: '#ff8a1f', lavaGlow: '#ffd24a', accent: '#b07bff',
     },
   },
 ];
@@ -130,6 +188,12 @@ function buildMapPath(trackId) {
     } else if (trackId === 'coral') {
       x = 1.0 * Math.cos(t);
       y = 0.66 * Math.sin(t) + 0.15 * Math.sin(3 * t + 0.9);
+    } else if (trackId === 'jungle') {
+      x = 0.92 * Math.cos(t) + 0.18 * Math.cos(4 * t + 0.7);
+      y = 0.72 * Math.sin(t) + 0.16 * Math.sin(2 * t + 1.1);
+    } else if (trackId === 'crystal') {
+      x = 0.88 * Math.cos(t) + 0.22 * Math.cos(3 * t + 0.5);
+      y = 0.86 * Math.sin(t) - 0.14 * Math.sin(2 * t + 0.9);
     } else {
       x = 0.86 * Math.cos(t) + 0.24 * Math.cos(2 * t + 1.1);
       y = 0.84 * Math.sin(t) - 0.18 * Math.sin(3 * t + 0.3);

@@ -1118,9 +1118,57 @@ export function drawKart(ctx, cx, baseY, width, racer, opts = {}) {
     ctx.fill();
   }
 
-  // Seat and driver helmet.
+  // Seat.
   ctx.fillStyle = '#1c1826';
   rr(ctx, -0.17 * W, -0.74 * W, 0.34 * W, 0.16 * W, 0.05 * W);
+  ctx.fill();
+  // Driver torso in racing suit with shoulder pads.
+  const suit = ctx.createLinearGradient(0, -0.92 * W, 0, -0.58 * W);
+  suit.addColorStop(0, racer.color);
+  suit.addColorStop(1, racer.dark);
+  ctx.fillStyle = suit;
+  rr(ctx, -0.22 * W, -0.96 * W, 0.44 * W, 0.34 * W, 0.12 * W);
+  ctx.fill();
+  ctx.fillStyle = racer.trim;
+  rr(ctx, -0.2 * W, -0.9 * W, 0.4 * W, 0.06 * W, 0.03 * W);
+  ctx.fill();
+  // Shoulder pads.
+  for (const side of [-1, 1]) {
+    ctx.fillStyle = racer.dark;
+    rr(ctx, side * 0.22 * W - 0.09 * W, -0.96 * W, 0.18 * W, 0.16 * W, 0.06 * W);
+    ctx.fill();
+    ctx.fillStyle = racer.trim;
+    rr(ctx, side * 0.22 * W - 0.07 * W, -0.94 * W, 0.14 * W, 0.05 * W, 0.025 * W);
+    ctx.fill();
+  }
+  // Arms reaching to the steering wheel.
+  for (const side of [-1, 1]) {
+    ctx.strokeStyle = racer.dark;
+    ctx.lineWidth = Math.max(2, 0.075 * W);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(side * 0.16 * W, -0.86 * W);
+    ctx.quadraticCurveTo(side * 0.24 * W, -0.72 * W, side * 0.12 * W, -0.56 * W);
+    ctx.stroke();
+    // glove
+    ctx.fillStyle = racer.trim;
+    ctx.beginPath();
+    ctx.arc(side * 0.12 * W, -0.56 * W, 0.06 * W, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#1b1328';
+    ctx.beginPath();
+    ctx.arc(side * 0.12 * W, -0.56 * W, 0.03 * W, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Steering wheel.
+  ctx.strokeStyle = '#1c1826';
+  ctx.lineWidth = Math.max(2, 0.05 * W);
+  ctx.beginPath();
+  ctx.arc(0, -0.52 * W, 0.15 * W, 0.15 * Math.PI, 0.85 * Math.PI);
+  ctx.stroke();
+  ctx.fillStyle = '#2a2438';
+  ctx.beginPath();
+  ctx.arc(0, -0.52 * W, 0.05 * W, 0, Math.PI * 2);
   ctx.fill();
   const hx = 0;
   const hy = -0.78 * W;
@@ -1141,6 +1189,17 @@ export function drawKart(ctx, cx, baseY, width, racer, opts = {}) {
   ctx.fillStyle = 'rgba(20,14,30,0.65)';
   ctx.beginPath();
   ctx.ellipse(hx, hy + hr * 0.35, hr * 0.55, hr * 0.2, 0, 0, Math.PI);
+  ctx.fill();
+  // Visor band.
+  ctx.fillStyle = 'rgba(12,8,24,0.72)';
+  rr(ctx, hx - hr * 0.72, hy - hr * 0.12, hr * 1.44, hr * 0.52, hr * 0.18);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(120,220,255,0.45)';
+  rr(ctx, hx - hr * 0.62, hy - hr * 0.06, hr * 1.24, hr * 0.18, hr * 0.1);
+  ctx.fill();
+  // Top stripe.
+  ctx.fillStyle = racer.trim;
+  rr(ctx, hx - hr * 0.85, hy - hr * 0.92, hr * 1.7, hr * 0.22, hr * 0.1);
   ctx.fill();
   ctx.fillStyle = racer.trim;
   ctx.beginPath();
@@ -1549,6 +1608,56 @@ export function drawItemIcon(ctx, cx, cy, size, id, time) {
       ctx.beginPath();
       ctx.arc(s * 0.38, -s * 0.36, s * 0.045, 0, Math.PI * 2);
       ctx.fill();
+      break;
+    }
+    case 'ghost': {
+      const pulse = 0.88 + 0.12 * Math.sin(time * 6);
+      ctx.globalAlpha = 0.35;
+      ctx.fillStyle = '#9de7ff';
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 0.46 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = '#e8fbff';
+      ctx.lineWidth = s * 0.06;
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 0.34, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#cfefff';
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.12, -s * 0.28);
+      ctx.quadraticCurveTo(0, -s * 0.42, s * 0.12, -s * 0.28);
+      ctx.lineTo(s * 0.06, s * 0.28);
+      ctx.lineTo(-s * 0.06, s * 0.28);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#6fd6ff';
+      ctx.beginPath();
+      ctx.arc(-s * 0.22, s * 0.08, s * 0.07, 0, Math.PI * 2);
+      ctx.arc(s * 0.22, s * 0.08, s * 0.07, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    }
+    case 'triple': {
+      for (let k = 0; k < 3; k += 1) {
+        const x = (k - 1) * s * 0.26;
+        const g = ctx.createRadialGradient(x, 0, 2, x, 0, s * 0.24);
+        g.addColorStop(0, '#fff7c2');
+        g.addColorStop(0.5, '#b6ff6b');
+        g.addColorStop(1, '#4fd23f');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, 0, s * 0.22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#1b1328';
+        ctx.lineWidth = s * 0.04;
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#1b1328';
+      ctx.font = `700 ${s * 0.22}px ${FONT_LABEL}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('x3', 0, s * 0.02);
       break;
     }
     default:

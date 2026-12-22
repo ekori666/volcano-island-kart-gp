@@ -1,4 +1,4 @@
-// The 6 items: weighted item-box rolls (comeback friendly), item use, and projectile
+// The 8 items: weighted item-box rolls (comeback friendly), item use, and projectile
 // stepping (coconut peel traps, homing conch, lava bomb), plus item box respawn timers.
 // Race-level physics callbacks (crossing check, spin, effects) arrive through `api`.
 
@@ -24,10 +24,10 @@ export function crossedWorld(prevDist, newDist, worldZ, trackLength) {
 /** Weighted item roll: racers further back get stronger comeback items. */
 export function rollItem(race, racer) {
   const weights = {
-    1: { turbo: 1, peel: 3, shell: 1, star: 1, bolt: 1, bomb: 2 },
-    2: { turbo: 2, peel: 2, shell: 2, star: 1, bolt: 1.2, bomb: 2 },
-    3: { turbo: 3, peel: 1.5, shell: 2, star: 1.5, bolt: 1.5, bomb: 1.4 },
-    4: { turbo: 4, peel: 1, shell: 2, star: 2.4, bolt: 2, bomb: 1.1 },
+    1: { turbo: 1, peel: 3, shell: 1, star: 1, bolt: 1, bomb: 2, ghost: 1, triple: 1 },
+    2: { turbo: 2, peel: 2, shell: 2, star: 1, bolt: 1.2, bomb: 2, ghost: 1.2, triple: 1.4 },
+    3: { turbo: 3, peel: 1.5, shell: 2, star: 1.5, bolt: 1.5, bomb: 1.4, ghost: 1.6, triple: 1.8 },
+    4: { turbo: 4, peel: 1, shell: 2, star: 2.4, bolt: 2, bomb: 1.1, ghost: 2.2, triple: 2.4 },
   };
   const tier = racer.position <= 1 ? 1 : racer.position <= 3 ? 2 : racer.position <= 5 ? 3 : 4;
   const table = weights[tier];
@@ -115,6 +115,13 @@ export function useItem(race, racer, api) {
     }
     race.lightning = { age: 0, life: 0.9, active: hitAny };
     race.events.push({ type: 'bolt', racer, hitAny });
+  } else if (id === 'ghost') {
+    racer.ghostTimer = Math.max(racer.ghostTimer, 4.0);
+    racer.boostTimer = Math.max(racer.boostTimer, 1.2);
+    api.effect(race, 'burst', zNow, racer.x, 0.7);
+  } else if (id === 'triple') {
+    racer.boostTimer = Math.max(racer.boostTimer, 3.0);
+    api.effect(race, 'burst', zNow, racer.x, 0.6);
   } else if (id === 'bomb') {
     race.projectiles.push({
       type: 'bomb', z: (zNow + 620) % race.length, x: racer.x, owner: racer.index,

@@ -1,7 +1,7 @@
 // Shared constants for Volcano Island Kart GP. Every marketing number lives in COUNTS so
 // data.js can assert the real content matches it, and every screen reads the same values.
 
-export const COUNTS = Object.freeze({ tracks: 3, racers: 8, items: 6, laps: 3 });
+export const COUNTS = Object.freeze({ tracks: 5, racers: 12, items: 8, laps: 3 });
 export const GAME_TITLE = 'Volcano Island Kart GP';
 export const MARKET_TAGLINE = `${COUNTS.tracks} tracks · ${COUNTS.racers} racers · ${COUNTS.items} items`;
 export const LAPS = COUNTS.laps;

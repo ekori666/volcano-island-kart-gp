@@ -196,6 +196,11 @@ export function createAudio() {
         tone(1200, 0.26, { type: 'sawtooth', gain: 0.09, slideTo: 300 });
       } else if (id === 'bomb') {
         tone(160, 0.25, { type: 'square', gain: 0.13, slideTo: 90 });
+      } else if (id === 'ghost') {
+        [440, 660, 880].forEach((f, i) => tone(f, 0.14, { type: 'triangle', gain: 0.14, delay: i * 0.05 }));
+        noiseBurst(0.4, 0.16, 1200, 3000, 1.3);
+      } else if (id === 'triple') {
+        [330, 440, 550].forEach((f, i) => tone(f, 0.12, { type: 'sawtooth', gain: 0.12, delay: i * 0.07, slideTo: f * 1.6 }));
       }
     },
     boom() {

@@ -57,7 +57,7 @@ export function makeRacer(def, index, dist, x) {
     isPlayer: index === 0,
     x, dist, prevDist: dist, speed: 0, steer: 0,
     spinTimer: 0, spinDir: index % 2 === 0 ? 1 : -1, graceTimer: 0,
-    boostTimer: 0, starTimer: 0, shrinkTimer: 0, hitFlash: 0,
+    boostTimer: 0, starTimer: 0, ghostTimer: 0, shrinkTimer: 0, hitFlash: 0,
     drifting: false, driftDir: 1, driftCharge: 0,
     item: null, itemTimer: 0, itemCooldown: 0,
     lapStart: 0, bestLap: null, lastLap: null, lapTimes: [],
@@ -70,7 +70,7 @@ export function makeRacer(def, index, dist, x) {
   };
 }
 
-/** Create a fresh 3-lap race on the given track (0..2) for all 8 racers. */
+/** Create a fresh 3-lap race on the given track for all 12 racers. */
 export function createRace(trackIndex, seed = 1) {
   const track = TRACKS[trackIndex] || TRACKS[0];
   const racers = [];
@@ -115,7 +115,7 @@ export function createRace(trackIndex, seed = 1) {
 /** Spin a racer out once (star shield blocks it, and a spinning racer cannot be hit again). */
 export function spinRacer(race, racer, cause) {
   if (racer.finished) return false;
-  if (racer.starTimer > 0) {
+  if (racer.starTimer > 0 || racer.ghostTimer > 0) {
     race.events.push({ type: 'blocked', racer, cause });
     return false;
   }
@@ -151,6 +151,7 @@ function stepPlayer(race, racer, dt, input) {
 
   let targetMax = race.phase === 'finished' ? 0 : (racer.boostTimer > 0 ? BOOST_SPEED : maxBase);
   if (racer.starTimer > 0) targetMax = Math.max(targetMax, BOOST_SPEED * 0.97);
+  if (racer.ghostTimer > 0) targetMax = Math.max(targetMax, BOOST_SPEED * 1.02);
   if (racer.shrinkTimer > 0) targetMax *= 0.6;
   if (offroad) targetMax = Math.min(targetMax, MAX_SPEED * 0.42);
 
@@ -248,6 +249,7 @@ function stepAI(race, racer, dt) {
   if (racer.boostTimer > 0) target = BOOST_SPEED * (0.9 + 0.04 * skillNorm);
   if (racer.shrinkTimer > 0) target *= 0.58;
   if (racer.starTimer > 0) target *= 1.05;
+  if (racer.ghostTimer > 0) target *= 1.12;
   if (racer.finished) target = MAX_SPEED * 0.55;
   racer.speed += (target - racer.speed) * (racer.speed < target ? 1.7 : 2.2) * dt;
 
@@ -309,7 +311,7 @@ function resolveRacerContacts(race) {
   }
 }
 
-/** Rank all 8 racers by race progress or finish time. */
+/** Rank all 12 racers by race progress or finish time. */
 export function updatePositions(race) {
   const order = race.racers.slice().sort((a, b) => {
     const ka = a.finished ? 1e12 - (a.finishTime || 0) * 1000 : a.dist;
@@ -322,7 +324,7 @@ export function updatePositions(race) {
   return order;
 }
 
-/** Final 8-racer results table with times and best laps. */
+/** Final 12-racer results table with times and best laps. */
 export function computeResults(race) {
   const total = race.laps * race.length;
   const entries = race.racers.map((racer) => {
@@ -387,6 +389,7 @@ export function stepRace(race, dt, input = {}) {
     racer.prevDist = racer.dist;
     racer.boostTimer = Math.max(0, racer.boostTimer - dt);
     racer.starTimer = Math.max(0, racer.starTimer - dt);
+    racer.ghostTimer = Math.max(0, racer.ghostTimer - dt);
     racer.shrinkTimer = Math.max(0, racer.shrinkTimer - dt);
     racer.graceTimer = Math.max(0, racer.graceTimer - dt);
     racer.hitFlash = Math.max(0, racer.hitFlash - dt);

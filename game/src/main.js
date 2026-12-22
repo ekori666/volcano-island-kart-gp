@@ -8,7 +8,7 @@ import {
 } from './config.js';
 import { TRACKS } from './data.js';
 import {
-  createRace, stepRace, addFlash, autopilotInput,
+  createRace, stepRace, addFlash, autopilotInput, computeResults,
 } from './karts.js';
 import { itemDef } from './items.js';
 import { renderWorld } from './road.js';
@@ -29,6 +29,7 @@ const audio = createAudio();
 
 let mode = 'title'; // 'title' | 'race' | 'paused' | 'results'
 let selectedTrack = 0;
+let championship = null; // { active, trackIndex, points, completedTrack }
 let titleRace = null;
 let race = null;
 let resultsTime = 0;
@@ -51,7 +52,10 @@ function startTitleRace(index) {
 
 function startRace(trackIndex) {
   selectedTrack = Math.max(0, Math.min(TRACKS.length - 1, trackIndex));
+  if (championship && championship.active) selectedTrack = championship.trackIndex;
   race = createRace(selectedTrack, baseSeed + selectedTrack * 13);
+  race.championship = championship && championship.active ? championship : null;
+  race.cupAwarded = false;
   mode = 'race';
   resultsTime = 0;
   lastBeep = 0;
@@ -60,9 +64,27 @@ function startRace(trackIndex) {
   announce(`${GAME_TITLE}. ${race.track.name}. 3 laps. ${COUNTS.racers} racers.`);
 }
 
+function startChampionship() {
+  championship = { active: true, trackIndex: 0, points: Array.from({ length: COUNTS.racers }, () => 0), completedTrack: -1 };
+  startRace(0);
+}
+
+function nextChampionshipTrack() {
+  if (!championship || !championship.active) { toTitle(); return; }
+  championship.trackIndex += 1;
+  if (championship.trackIndex >= COUNTS.tracks) {
+    championship.active = false;
+    championship = null;
+    toTitle();
+    return;
+  }
+  startRace(championship.trackIndex);
+}
+
 function toTitle() {
   mode = 'title';
   race = null;
+  championship = null;
   if (!titleRace || titleRace.trackIndex !== selectedTrack) startTitleRace(selectedTrack);
   keys.clear();
   audio.drift(false);
@@ -150,13 +172,14 @@ function onKeyDown(ev) {
 
   if (mode === 'title') {
     if (code === 'Enter' || code === 'Space') startRace(selectedTrack);
+    else if (code === 'KeyC') startChampionship();
     else if (code === 'ArrowLeft' || code === 'KeyA') {
       selectedTrack = (selectedTrack + TRACKS.length - 1) % TRACKS.length;
       startTitleRace(selectedTrack);
     } else if (code === 'ArrowRight' || code === 'KeyD') {
       selectedTrack = (selectedTrack + 1) % TRACKS.length;
       startTitleRace(selectedTrack);
-    } else if (code === 'Digit1' || code === 'Digit2' || code === 'Digit3') {
+    } else if (/^Digit[1-5]$/.test(code)) {
       selectedTrack = Number(code.slice(-1)) - 1;
       startTitleRace(selectedTrack);
     } else if (code === 'KeyM') toggleMute();
@@ -187,8 +210,10 @@ function onKeyDown(ev) {
       toTitle();
     } else if (code === 'KeyM') toggleMute();
   } else if (mode === 'results') {
-    if (code === 'Enter' || code === 'Space' || code === 'KeyR') startRace(selectedTrack);
-    else if (code === 'KeyT' || code === 'Escape') toTitle();
+    if (code === 'Enter' || code === 'Space' || code === 'KeyR') {
+      if (championship && championship.active) nextChampionshipTrack();
+      else startRace(selectedTrack);
+    } else if (code === 'KeyT' || code === 'Escape') toTitle();
     else if (code === 'KeyM') toggleMute();
   }
 }
@@ -205,7 +230,6 @@ function onPointerDown(ev) {
     for (let i = 0; i < TITLE_LAYOUT.cards.length; i += 1) {
       if (inRect(pt, TITLE_LAYOUT.cards[i])) {
         if (selectedTrack === i) {
-          // Second click on the already-selected card starts the race.
           startRace(i);
         } else {
           selectedTrack = i;
@@ -215,14 +239,17 @@ function onPointerDown(ev) {
       }
     }
     if (inRect(pt, TITLE_LAYOUT.start)) startRace(selectedTrack);
+    else if (inRect(pt, TITLE_LAYOUT.championship)) startChampionship();
   } else if (mode === 'paused') {
     if (inRect(pt, TITLE_LAYOUT.pauseResume)) {
       mode = 'race';
       keys.clear();
     }
   } else if (mode === 'results') {
-    if (inRect(pt, RESULTS_LAYOUT.again)) startRace(selectedTrack);
-    else if (inRect(pt, RESULTS_LAYOUT.select)) toTitle();
+    if (inRect(pt, RESULTS_LAYOUT.again)) {
+      if (championship && championship.active) nextChampionshipTrack();
+      else startRace(selectedTrack);
+    } else if (inRect(pt, RESULTS_LAYOUT.select)) toTitle();
   } else if (mode === 'race') {
     // Tap/click the item slot to use the held item.
     if (pt.x < 280 && pt.y > 550) useItemQueued = true;
@@ -311,6 +338,15 @@ function runGame() {
         acc -= STEP;
         guard += 1;
         if (race.phase === 'finished') {
+          if (race.championship && race.championship.active && !race.cupAwarded) {
+            const ptsTable = [15, 12, 10, 8, 6, 5, 4, 3, 2, 1, 1, 1];
+            for (const entry of race.results.entries) {
+              const p = ptsTable[entry.position - 1] || 1;
+              race.championship.points[entry.racer.index] += p;
+            }
+            race.championship.completedTrack = race.championship.trackIndex;
+            race.cupAwarded = true;
+          }
           mode = 'results';
           resultsTime = 0;
           audio.finish();
@@ -353,7 +389,10 @@ window.__game = {
   get trackCount() { return TRACKS.length; },
   get counts() { return COUNTS; },
   startRace,
+  startChampionship,
+  nextChampionshipTrack,
   toTitle,
+  computeResults,
 };
 
 if (shotName) runShot(shotName);

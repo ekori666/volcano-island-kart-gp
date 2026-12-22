@@ -11,8 +11,15 @@ const H = CANVAS_H;
 
 /** Clickable regions shared with main.js. */
 export const TITLE_LAYOUT = {
-  cards: TRACKS.map((_, i) => ({ x: 708, y: 64 + i * 152, w: 532, h: 144 })),
-  start: { x: 708, y: 528, w: 532, h: 88 },
+  cards: [
+    { x: 710, y: 62, w: 170, h: 104 },
+    { x: 890, y: 62, w: 170, h: 104 },
+    { x: 1070, y: 62, w: 170, h: 104 },
+    { x: 795, y: 176, w: 170, h: 104 },
+    { x: 975, y: 176, w: 170, h: 104 },
+  ],
+  start: { x: 710, y: 300, w: 258, h: 74 },
+  championship: { x: 982, y: 300, w: 258, h: 74 },
   pauseResume: { x: 480, y: 548, w: 320, h: 46 },
 };
 export const RESULTS_LAYOUT = {
@@ -152,12 +159,13 @@ function drawTrackPreview(ctx, track, x, y, w, h) {
   ctx.restore();
 }
 
-/** Pills row: 3 tracks, 8 racers, 6 items (values come from COUNTS). */
+/** Pills row: 5 tracks, 12 racers, 8 items (values come from COUNTS). */
 function drawPills(ctx, x, y, time) {
   const pills = [
     { text: `${COUNTS.tracks} TRACKS`, color: '#ffb02e' },
     { text: `${COUNTS.racers} RACERS`, color: '#5fd6ff' },
     { text: `${COUNTS.items} ITEMS`, color: '#ff7fb2' },
+    { text: 'CHAMPIONSHIP CUP', color: '#b6ff6b' },
   ];
   let cx = x;
   for (const pill of pills) {
@@ -253,9 +261,9 @@ export function drawTitle(ctx, selectedTrack, time) {
   // 3-line story.
   const storyFont = `600 19px ${FONT_LABEL}`;
   const story = [
-    'Sunset falls on Volcano Island. Three circuits, eight racers, six wild items.',
-    'Drift the bends, smash ? boxes and rocket past seven rivals for the GP crown.',
-    'Lava cliffs, coral beaches and ember nights are all waiting on the grid tonight.',
+    'Sunset falls on Volcano Island. Five circuits, twelve racers, eight wild items.',
+    'Drift the bends, smash ? boxes and rocket past eleven rivals for the GP crown.',
+    'Jungle falls, crystal tubes and ember nights are all waiting on the grid tonight.',
   ];
   ctx.save();
   ctx.font = storyFont;
@@ -332,57 +340,60 @@ export function drawTitle(ctx, selectedTrack, time) {
     ctx.restore();
 
     const cardTxt = selected ? '#fff8ea' : '#e2daee';
-    drawTrackPreview(ctx, track, card.x + 12, card.y + 12, 152, card.h - 24);
+    drawTrackPreview(ctx, track, card.x + 8, card.y + 8, 104, card.h - 16);
 
-    const tx = card.x + 178;
-    txt(ctx, `0${i + 1}`, card.x + card.w - 16, card.y + 34, `400 24px ${FONT_DISPLAY}`, selected ? '#ffb02e' : 'rgba(255,255,255,0.4)', 'right', 'rgba(10,6,20,0.9)', 4);
-    txt(ctx, track.name, tx, card.y + 42, `400 29px ${FONT_DISPLAY}`, cardTxt, 'left', 'rgba(10,6,20,0.95)', 5);
-    txt(ctx, track.tagline, tx, card.y + 68, `600 19px ${FONT_LABEL}`, '#ffd9a0', 'left', 'rgba(10,6,20,0.95)', 3);
+    const tx = card.x + 120;
+    txt(ctx, `0${i + 1}`, card.x + card.w - 12, card.y + 24, `400 20px ${FONT_DISPLAY}`, selected ? '#ffb02e' : 'rgba(255,255,255,0.4)', 'right', 'rgba(10,6,20,0.9)', 4);
+    txt(ctx, track.name, tx, card.y + 30, `400 22px ${FONT_DISPLAY}`, cardTxt, 'left', 'rgba(10,6,20,0.95)', 5);
+    txt(ctx, track.tagline, tx, card.y + 50, `600 15px ${FONT_LABEL}`, '#ffd9a0', 'left', 'rgba(10,6,20,0.95)', 3);
 
     // mini pills
-    const chips = [`${COUNTS.laps} LAPS`, 'GRID 8', track.night ? 'NIGHT' : track.skyType === 'day' ? 'BRIGHT DAY' : 'SUNSET'];
+    const chips = [`${COUNTS.laps} LAPS`, 'GRID 12', track.night ? 'NIGHT' : track.skyType === 'day' ? 'BRIGHT DAY' : 'SUNSET'];
     let cx = tx;
     for (let c = 0; c < chips.length; c += 1) {
       ctx.save();
-      ctx.font = `700 16px ${FONT_LABEL}`;
-      const cw = ctx.measureText(chips[c]).width + 18;
-      rr(ctx, cx, card.y + 80, cw, 24, 12);
+      ctx.font = `700 14px ${FONT_LABEL}`;
+      const cw = ctx.measureText(chips[c]).width + 14;
+      rr(ctx, cx, card.y + 62, cw, 20, 10);
       ctx.fillStyle = 'rgba(255,255,255,0.1)';
       ctx.fill();
       ctx.strokeStyle = c === 0 ? track.accent : 'rgba(255,255,255,0.3)';
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.4;
       ctx.stroke();
       ctx.fillStyle = c === 0 ? '#fff8ea' : '#e2daee';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText(chips[c], cx + 9, card.y + 93);
+      ctx.fillText(chips[c], cx + 7, card.y + 73);
       ctx.restore();
-      cx += cw + 7;
+      cx += cw + 6;
     }
-    txt(ctx, selected ? 'SELECTED — press ENTER or click START' : 'Click card or press ←/→ to pick', tx, card.y + 128, `600 16px ${FONT_LABEL}`, selected ? '#ffd23f' : '#bfb5d6', 'left', 'rgba(10,6,20,0.95)', 3);
+    txt(ctx, selected ? 'SELECTED' : 'Click to pick', tx, card.y + 92, `600 14px ${FONT_LABEL}`, selected ? '#ffd23f' : '#bfb5d6', 'left', 'rgba(10,6,20,0.95)', 3);
   }
 
-  // Start button.
-  const btn = TITLE_LAYOUT.start;
-  const pulse = 0.5 + 0.5 * Math.sin(time * 3.4);
-  ctx.save();
-  ctx.shadowColor = 'rgba(255,120,40,0.8)';
-  ctx.shadowBlur = 16 + pulse * 12;
-  const bg = ctx.createLinearGradient(btn.x, btn.y, btn.x, btn.y + btn.h);
-  bg.addColorStop(0, '#ffb02e');
-  bg.addColorStop(0.55, '#ff7a1f');
-  bg.addColorStop(1, '#e0345e');
-  rr(ctx, btn.x, btn.y, btn.w, btn.h, 18);
-  ctx.fillStyle = bg;
-  ctx.fill();
-  ctx.shadowBlur = 0;
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = '#fff0c2';
-  ctx.stroke();
-  ctx.restore();
-  txt(ctx, 'START RACE  ▶', btn.x + btn.w / 2, btn.y + 56, `400 46px ${FONT_DISPLAY}`, '#ffffff', 'center', 'rgba(80,18,20,0.95)', 7);
-  txt(ctx, 'ENTER to start · ←/→ choose circuit', rx + 2, 646, `600 19px ${FONT_LABEL}`, '#fff3d6', 'left', 'rgba(10,6,20,0.95)', 4);
-  txt(ctx, 'M mute  ·  H help', rx + 2, 672, `600 18px ${FONT_LABEL}`, '#d9d0ee', 'left', 'rgba(10,6,20,0.95)', 3);
+  // Mode buttons.
+  const drawModeButton = (btn, text, fill0, fill1, sub) => {
+    const pulse = 0.5 + 0.5 * Math.sin(time * 3.4);
+    ctx.save();
+    ctx.shadowColor = 'rgba(255,120,40,0.7)';
+    ctx.shadowBlur = 12 + pulse * 8;
+    const bg = ctx.createLinearGradient(btn.x, btn.y, btn.x, btn.y + btn.h);
+    bg.addColorStop(0, fill0);
+    bg.addColorStop(1, fill1);
+    rr(ctx, btn.x, btn.y, btn.w, btn.h, 16);
+    ctx.fillStyle = bg;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#fff0c2';
+    ctx.stroke();
+    ctx.restore();
+    txt(ctx, text, btn.x + btn.w / 2, btn.y + 34, `400 26px ${FONT_DISPLAY}`, '#ffffff', 'center', 'rgba(40,14,20,0.95)', 5);
+    txt(ctx, sub, btn.x + btn.w / 2, btn.y + 58, `600 15px ${FONT_LABEL}`, '#fff3d6', 'center', 'rgba(40,14,20,0.95)', 3);
+  };
+  drawModeButton(TITLE_LAYOUT.start, 'SINGLE RACE  ▶', '#ffb02e', '#e0345e', 'ENTER · one circuit');
+  drawModeButton(TITLE_LAYOUT.championship, 'CHAMPIONSHIP  ▶', '#4fe07a', '#1f8a4f', 'all 5 tracks · points');
+  txt(ctx, 'ENTER single · C championship · ←/→ choose circuit', rx + 2, 392, `600 17px ${FONT_LABEL}`, '#fff3d6', 'left', 'rgba(10,6,20,0.95)', 3);
+  txt(ctx, 'M mute  ·  H help', rx + 2, 416, `600 16px ${FONT_LABEL}`, '#d9d0ee', 'left', 'rgba(10,6,20,0.95)', 3);
 }
 
 /** Pause + help overlay. */
@@ -444,7 +455,32 @@ export function drawPause(ctx, race, time, muted) {
 export function drawResults(ctx, race, time) {
   const result = race.results;
   if (!result) return;
-  const entries = result.entries;
+  const champ = race.championship || null;
+  const isChamp = !!champ;
+  const finalTrack = isChamp && champ.trackIndex >= COUNTS.tracks - 1;
+  let entries = result.entries;
+  let cupEntries = null;
+  if (isChamp) {
+    cupEntries = race.racers.map((racer) => {
+      const raceEntry = entries.find((e) => e.racer === racer);
+      return {
+        racer,
+        name: racer.name,
+        role: racer.role,
+        color: racer.color,
+        dark: racer.dark,
+        trim: racer.trim,
+        number: racer.number,
+        isPlayer: racer.isPlayer,
+        points: champ.points[racer.index] || 0,
+        racePos: raceEntry ? raceEntry.position : racer.position,
+        time: raceEntry ? raceEntry.time : 0,
+        bestLap: raceEntry ? raceEntry.bestLap : null,
+      };
+    }).sort((a, b) => b.points - a.points || a.racePos - b.racePos);
+    cupEntries.forEach((e, i) => { e.position = i + 1; e.racer.position = i + 1; });
+    entries = cupEntries;
+  }
   const accent = race.track.accent;
 
   // Dark stage wash.
@@ -491,8 +527,13 @@ export function drawResults(ctx, race, time) {
   ctx.restore();
 
   // Header.
-  txt(ctx, 'RACE COMPLETE', 44, 70, `400 56px ${FONT_DISPLAY}`, '#ffe14a', 'left', 'rgba(10,6,20,0.95)', 9);
-  txt(ctx, `${race.track.name.toUpperCase()} · ${COUNTS.laps} LAPS · ${COUNTS.racers} RACERS`, 46, 98, `700 22px ${FONT_LABEL}`, '#ffd9a0', 'left', 'rgba(10,6,20,0.95)', 4);
+  if (isChamp) {
+    txt(ctx, finalTrack ? 'CHAMPIONSHIP CUP FINAL' : 'CHAMPIONSHIP CUP', 44, 70, `400 46px ${FONT_DISPLAY}`, '#ffe14a', 'left', 'rgba(10,6,20,0.95)', 9);
+    txt(ctx, `TRACK ${champ.trackIndex + 1}/${COUNTS.tracks} COMPLETE · ${race.track.name.toUpperCase()} · ${COUNTS.racers} RACERS`, 46, 98, `700 20px ${FONT_LABEL}`, '#ffd9a0', 'left', 'rgba(10,6,20,0.95)', 4);
+  } else {
+    txt(ctx, 'RACE COMPLETE', 44, 70, `400 56px ${FONT_DISPLAY}`, '#ffe14a', 'left', 'rgba(10,6,20,0.95)', 9);
+    txt(ctx, `${race.track.name.toUpperCase()} · ${COUNTS.laps} LAPS · ${COUNTS.racers} RACERS`, 46, 98, `700 22px ${FONT_LABEL}`, '#ffd9a0', 'left', 'rgba(10,6,20,0.95)', 4);
+  }
 
   // Podium stage.
   const stageY = 520;
@@ -530,8 +571,15 @@ export function drawResults(ctx, race, time) {
   // Player highlight line under the podium.
   const pEntry = entries.find((e) => e.isPlayer);
   if (pEntry) {
-    const msg = pEntry.position === 1 ? 'YOU WON THE GRAND PRIX!' : `YOU FINISHED P${pEntry.position} OF ${COUNTS.racers}`;
-    txt(ctx, msg, 336, 626, `400 34px ${FONT_DISPLAY}`, pEntry.position === 1 ? '#ffe14a' : '#fff8ea', 'center', 'rgba(10,6,20,0.95)', 7);
+    let msg;
+    if (isChamp) {
+      msg = finalTrack
+        ? (pEntry.position === 1 ? 'YOU WON THE CHAMPIONSHIP CUP!' : `CUP RESULT: P${pEntry.position} OF ${COUNTS.racers}`)
+        : `TRACK RESULT: P${pEntry.racePos} · CUP P${pEntry.position}`;
+    } else {
+      msg = pEntry.position === 1 ? 'YOU WON THE GRAND PRIX!' : `YOU FINISHED P${pEntry.position} OF ${COUNTS.racers}`;
+    }
+    txt(ctx, msg, 336, 626, `400 30px ${FONT_DISPLAY}`, pEntry.position === 1 ? '#ffe14a' : '#fff8ea', 'center', 'rgba(10,6,20,0.95)', 7);
   }
 
   // Results table (right).
@@ -546,13 +594,18 @@ export function drawResults(ctx, race, time) {
   ctx.strokeStyle = accent;
   ctx.stroke();
   ctx.restore();
-  txt(ctx, `RESULTS · ${COUNTS.racers} RACERS`, tx0 + 20, ty0 + 34, `400 26px ${FONT_DISPLAY}`, '#fff3d6', 'left', 'rgba(10,6,20,0.95)', 5);
+  txt(ctx, isChamp ? `CUP STANDINGS · ${COUNTS.racers} RACERS` : `RESULTS · ${COUNTS.racers} RACERS`, tx0 + 20, ty0 + 34, `400 24px ${FONT_DISPLAY}`, '#fff3d6', 'left', 'rgba(10,6,20,0.95)', 5);
   txt(ctx, 'POS', tx0 + 22, ty0 + 62, `700 16px ${FONT_LABEL}`, '#ffd9a0', 'left', null, 0);
   txt(ctx, 'RACER', tx0 + 82, ty0 + 62, `700 16px ${FONT_LABEL}`, '#ffd9a0', 'left', null, 0);
-  txt(ctx, 'TOTAL TIME', tx0 + 440, ty0 + 62, `700 16px ${FONT_LABEL}`, '#ffd9a0', 'right', null, 0);
-  txt(ctx, 'BEST LAP', tx0 + 578, ty0 + 62, `700 16px ${FONT_LABEL}`, '#ffd9a0', 'right', null, 0);
+  if (isChamp) {
+    txt(ctx, 'POINTS', tx0 + 440, ty0 + 62, `700 16px ${FONT_LABEL}`, '#ffd9a0', 'right', null, 0);
+    txt(ctx, 'LAST RACE', tx0 + 578, ty0 + 62, `700 16px ${FONT_LABEL}`, '#ffd9a0', 'right', null, 0);
+  } else {
+    txt(ctx, 'TOTAL TIME', tx0 + 440, ty0 + 62, `700 16px ${FONT_LABEL}`, '#ffd9a0', 'right', null, 0);
+    txt(ctx, 'BEST LAP', tx0 + 578, ty0 + 62, `700 16px ${FONT_LABEL}`, '#ffd9a0', 'right', null, 0);
+  }
 
-  const rowH = 56;
+  const rowH = 40;
   for (let i = 0; i < entries.length; i += 1) {
     const e = entries[i];
     const ry = ty0 + 72 + i * rowH;
@@ -566,7 +619,7 @@ export function drawResults(ctx, race, time) {
       ctx.stroke();
     }
     ctx.restore();
-    const base = ry + 34;
+    const base = ry + 27;
     txt(ctx, String(e.position), tx0 + 34, base, `400 30px ${FONT_DISPLAY}`, e.position === 1 ? '#ffe14a' : '#fff8ea', 'center', 'rgba(10,6,20,0.95)', 4);
     // color swatch
     ctx.save();
@@ -580,8 +633,13 @@ export function drawResults(ctx, race, time) {
     ctx.restore();
     txt(ctx, e.name, tx0 + 88, base, `700 27px ${FONT_LABEL}`, e.isPlayer ? '#ffe14a' : '#fff8ea', 'left', 'rgba(10,6,20,0.95)', 4);
     txt(ctx, e.isPlayer ? 'YOU' : e.role, tx0 + 158, base - 1, `600 16px ${FONT_LABEL}`, '#bfb5d6', 'left', 'rgba(10,6,20,0.95)', 3);
-    txt(ctx, formatTime(e.time), tx0 + 440, base, `700 24px ${FONT_LABEL}`, '#fff8ea', 'right', 'rgba(10,6,20,0.95)', 4);
-    txt(ctx, e.bestLap ? formatTime(e.bestLap) : '--:--.--', tx0 + 578, base, `600 21px ${FONT_LABEL}`, '#8ff3ff', 'right', 'rgba(10,6,20,0.95)', 3);
+    if (isChamp) {
+      txt(ctx, String(e.points), tx0 + 440, base, `700 26px ${FONT_LABEL}`, '#ffe14a', 'right', 'rgba(10,6,20,0.95)', 4);
+      txt(ctx, `P${e.racePos}`, tx0 + 578, base, `600 21px ${FONT_LABEL}`, '#8ff3ff', 'right', 'rgba(10,6,20,0.95)', 3);
+    } else {
+      txt(ctx, formatTime(e.time), tx0 + 440, base, `700 24px ${FONT_LABEL}`, '#fff8ea', 'right', 'rgba(10,6,20,0.95)', 4);
+      txt(ctx, e.bestLap ? formatTime(e.bestLap) : '--:--.--', tx0 + 578, base, `600 21px ${FONT_LABEL}`, '#8ff3ff', 'right', 'rgba(10,6,20,0.95)', 3);
+    }
   }
 
   // Buttons.
@@ -599,6 +657,9 @@ export function drawResults(ctx, race, time) {
     ctx.restore();
     txt(ctx, text, rect.x + rect.w / 2, rect.y + 35, `700 26px ${FONT_LABEL}`, '#ffffff', 'center', 'rgba(50,14,20,0.9)', 4);
   };
-  drawButton(RESULTS_LAYOUT.again, `RACE AGAIN  (ENTER)`, ['#ffb02e', '#e0345e']);
+  const againLabel = isChamp
+    ? (finalTrack ? 'NEW CUP  (ENTER)' : 'NEXT TRACK  (ENTER)')
+    : 'RACE AGAIN  (ENTER)';
+  drawButton(RESULTS_LAYOUT.again, againLabel, ['#ffb02e', '#e0345e']);
   drawButton(RESULTS_LAYOUT.select, `TRACK SELECT  (T)`, ['#2fb6ff', '#2453c8']);
 }
