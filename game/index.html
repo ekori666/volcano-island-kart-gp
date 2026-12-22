@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Volcano Island Kart GP</title>
+<link rel="icon" href="data:,">
+<style>
+  @font-face { font-family: 'RacingSansOne'; src: url('./fonts/RacingSansOne-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: block; }
+  @font-face { font-family: 'BarlowCondensed'; src: url('./fonts/BarlowCondensed-SemiBold.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: block; }
+  @font-face { font-family: 'BarlowCondensed'; src: url('./fonts/BarlowCondensed-Bold.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: block; }
+  html, body { margin: 0; padding: 0; background: #0a0614; height: 100%; overflow: hidden; }
+  #wrap { display: flex; align-items: center; justify-content: center; width: 100vw; height: 100vh; }
+  #game { width: min(100vw, calc(100vh * 16 / 9)); aspect-ratio: 16 / 9; height: auto; display: block; background: #120a22; touch-action: none; }
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="1280" height="720" aria-label="Volcano Island Kart GP: a 3D-style kart racer with 3 tracks, 8 racers and 6 items"></canvas>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
