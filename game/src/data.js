@@ -192,7 +192,7 @@ export const TRACK_DEFS = [
     accent: '#ff7fb2',
     curve: { k1: 5, k2: 10, a1: 1.5, a2: 0.7, p1: 0.8, p2: 2.3 },
     hills: { k1: 2, k2: 4, a1: 720, a2: 360, p1: 0.7, p2: 2.0 },
-    props: ['palm', 'tiki', 'rock', 'stand', 'flag', 'hut'],
+    props: ['palm', 'tiki', 'rock', 'flag', 'hut'],
     palette: {
       skyTop: '#ffb3d9', skyMid: '#ffd9ec', skyLow: '#fff1f7', horizon: '#ffe6f2',
       sun: '#fff7b8', sunGlow: '#ffd2e8', cloud: '#ffffff', cloudShade: '#f3d6e8',
@@ -200,7 +200,7 @@ export const TRACK_DEFS = [
       seaBand: '#ff9fc7', seaShine: '#ffe6f2',
       groundA: '#f2c7d8', groundB: '#e6b0c8', groundLight: '#ffe0ee',
       rumbleA: '#ff5a4f', rumbleB: '#fff6e8', roadA: '#4a4268', roadB: '#3f395c',
-      lane: '#ffffff', edge: '#ffe9a8', fog: '#fde2f0',
+      lane: '#d8d8e2', edge: '#4a4a58', fog: '#2a1a3a',
       smoke: '#fde2f0', lava: '#ff7fb2', lavaGlow: '#ffd6ea', accent: '#ff7fb2',
     },
     cornerNames: ['TORII HAIRPIN','BLOSSOM BEND','SHRINE SWEEP','CHERRY CHICANE','PAGODA KINK','PETAL DROP','DAWN EXIT','BLOSSOM TWIST','LANTERN CURVE','SAKURA SWEEP','GATE DIVE','SPRING FINISH'],

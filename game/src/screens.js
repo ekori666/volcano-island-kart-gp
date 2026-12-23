@@ -21,8 +21,8 @@ export const TITLE_LAYOUT = {
     { x: 960, y: 196, w: 150, h: 124 },
     { x: 1120, y: 196, w: 150, h: 124 },
   ],
-  start: { x: 640, y: 300, w: 258, h: 74 },
-  championship: { x: 912, y: 300, w: 258, h: 74 },
+  start: { x: 640, y: 340, w: 258, h: 74 },
+  championship: { x: 912, y: 340, w: 258, h: 74 },
   pauseResume: { x: 480, y: 548, w: 320, h: 46 },
 };
 export const RESULTS_LAYOUT = {

@@ -962,8 +962,8 @@ export function drawKart(ctx, cx, baseY, width, racer, opts = {}) {
 
   if (star > 0) {
     const aura = ctx.createRadialGradient(0, -0.45 * W, 0.1 * W, 0, -0.45 * W, 1.15 * W);
-    aura.addColorStop(0, 'rgba(255,245,170,0.95)');
-    aura.addColorStop(0.45, 'rgba(255,205,70,0.55)');
+    aura.addColorStop(0, 'rgba(255,245,170,0.62)');
+    aura.addColorStop(0.45, 'rgba(255,205,70,0.32)');
     aura.addColorStop(1, 'rgba(255,180,40,0)');
     ctx.fillStyle = aura;
     ctx.beginPath();

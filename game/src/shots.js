@@ -95,8 +95,8 @@ function stageCover() {
 
   // 3 rivals ahead on the curve, placed clear of item boxes, name tags and HUD corners.
   placeRivals(race,
-    [1100, 1500, 1900, 2300, 2700, 3100, -900, -1450, -2000, -2550, -3100, -3650, -4200, -4800, -5400],
-    [0.62, -0.7, 0.72, 0.18, 0.34, -0.36, 0.36, -0.4, 0.16, -0.2, 0.44, -0.32, 0.1, 0.24, -0.16]);
+    [2000, 2400, 2800, 3200, 3600, 4000, -900, -1450, -2000, -2550, -3100, -3650, -4200, -4800, -5400],
+    [-0.7, 0.7, -0.35, 0.35, -0.7, 0.7, 0.36, -0.4, 0.16, -0.2, 0.44, -0.32, 0.1, 0.24, -0.16]);
   // A painted boost pad strip just ahead on the left lane.
   for (let k = 10; k <= 12; k += 1) {
     race.track.segments[(seg + k) % race.track.segmentCount].pad = { x: -0.5 };
@@ -167,8 +167,8 @@ function stageCoral() {
 
   // 2 rivals ahead: the nearer one has just been tagged by the conch and is spinning.
   placeRivals(race,
-    [2300, 3000, 3700, -800, -1350, -1900, -2450, -3000, -3650, -4300, -4950],
-    [-0.78, 0.62, 0.18, 0.34, -0.36, 0.12, -0.2, 0.4, -0.28, 0.32, -0.16]);
+    [2000, 2800, 3600, -800, -1350, -1900, -2450, -3000, -3650, -4300, -4950],
+    [-0.72, 0.58, -0.18, 0.34, -0.36, 0.12, -0.2, 0.4, -0.28, 0.32, -0.16]);
   const hitRival = race.racers[1];
   const farRival = race.racers[2];
   // LANI is upright and clearly visible on the left, about to be hit by the conch.
