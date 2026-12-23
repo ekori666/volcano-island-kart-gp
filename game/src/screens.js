@@ -12,14 +12,14 @@ const H = CANVAS_H;
 /** Clickable regions shared with main.js. */
 export const TITLE_LAYOUT = {
   cards: [
-    { x: 684, y: 62, w: 184, h: 112 },
-    { x: 878, y: 62, w: 184, h: 112 },
-    { x: 1072, y: 62, w: 184, h: 112 },
-    { x: 781, y: 186, w: 184, h: 112 },
-    { x: 975, y: 186, w: 184, h: 112 },
+    { x: 684, y: 62, w: 184, h: 128 },
+    { x: 878, y: 62, w: 184, h: 128 },
+    { x: 1072, y: 62, w: 184, h: 128 },
+    { x: 781, y: 202, w: 184, h: 128 },
+    { x: 975, y: 202, w: 184, h: 128 },
   ],
-  start: { x: 684, y: 300, w: 258, h: 74 },
-  championship: { x: 956, y: 300, w: 258, h: 74 },
+  start: { x: 684, y: 342, w: 258, h: 74 },
+  championship: { x: 956, y: 342, w: 258, h: 74 },
   pauseResume: { x: 480, y: 548, w: 320, h: 46 },
 };
 export const RESULTS_LAYOUT = {
@@ -344,7 +344,7 @@ export function drawTitle(ctx, selectedTrack, time) {
 
     const tx = card.x + 80;
     const maxTextW = card.w - 88;
-    txt(ctx, `0${i + 1}`, card.x + card.w - 10, card.y + 20, `400 18px ${FONT_DISPLAY}`, selected ? '#ffb02e' : 'rgba(255,255,255,0.4)', 'right', 'rgba(10,6,20,0.9)', 4);
+
     const nameSize = fitFont(ctx, track.name, 400, 14, maxTextW, FONT_DISPLAY);
     txt(ctx, track.name, tx, card.y + 24, `400 ${nameSize}px ${FONT_DISPLAY}`, cardTxt, 'left', 'rgba(10,6,20,0.95)', 4);
     const tagFont = `600 11px ${FONT_LABEL}`;
@@ -381,7 +381,7 @@ export function drawTitle(ctx, selectedTrack, time) {
       cx += cw + 4;
     }
     ctx.restore();
-    txt(ctx, selected ? 'SELECTED' : 'Click to pick', tx, card.y + card.h - 14, `600 12px ${FONT_LABEL}`, selected ? '#ffd23f' : '#bfb5d6', 'left', 'rgba(10,6,20,0.95)', 3);
+    txt(ctx, selected ? 'SELECTED' : 'Click to pick', tx, card.y + card.h - 12, `600 12px ${FONT_LABEL}`, selected ? '#ffd23f' : '#bfb5d6', 'left', 'rgba(10,6,20,0.95)', 3);
   }
 
   // Mode buttons.
@@ -406,8 +406,8 @@ export function drawTitle(ctx, selectedTrack, time) {
   };
   drawModeButton(TITLE_LAYOUT.start, 'SINGLE RACE  ▶', '#ffb02e', '#e0345e', 'ENTER · one circuit');
   drawModeButton(TITLE_LAYOUT.championship, 'CHAMPIONSHIP  ▶', '#4fe07a', '#1f8a4f', 'all 5 tracks · points');
-  txt(ctx, 'ENTER single · C championship · ←/→ choose circuit', rx + 2, 392, `600 17px ${FONT_LABEL}`, '#fff3d6', 'left', 'rgba(10,6,20,0.95)', 3);
-  txt(ctx, 'M mute  ·  H help', rx + 2, 416, `600 16px ${FONT_LABEL}`, '#d9d0ee', 'left', 'rgba(10,6,20,0.95)', 3);
+  txt(ctx, 'ENTER single · C championship · ←/→ choose circuit', rx + 2, 426, `600 17px ${FONT_LABEL}`, '#fff3d6', 'left', 'rgba(10,6,20,0.95)', 3);
+  txt(ctx, 'M mute  ·  H help', rx + 2, 450, `600 16px ${FONT_LABEL}`, '#d9d0ee', 'left', 'rgba(10,6,20,0.95)', 3);
 }
 
 /** Pause + help overlay. */
