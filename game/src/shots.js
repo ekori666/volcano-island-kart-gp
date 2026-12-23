@@ -103,8 +103,7 @@ function stageCover() {
   for (let k = 10; k <= 12; k += 1) {
     race.track.segments[(seg + k) % race.track.segmentCount].pad = { x: -0.5 };
   }
-  // A signed shortcut gate beside the road for the cover shot.
-  race.track.segments[(seg + 18) % race.track.segmentCount].shortcut = { x: 0.85, width: 0.34 };
+  // No shortcut sign on cover; keep rival tags readable.
   race.racers[1].speed = 8800;
   race.racers[2].speed = 8300;
   race.racers[3].speed = 9100;
@@ -297,7 +296,7 @@ function stageJungle() {
 
 /** SCREENSHOT 3 (mirror): mid-race on a mirrored layout with shortcut gate and slipstream. */
 function stageMirror() {
-  const race = createRace(2, 11, true);
+  const race = createRace(0, 11, true);
   // Remove shortcut gates from this shot so no clipped sign appears.
   race.track.shortcuts = [];
   for (const seg of race.track.segments) if (seg.shortcut) delete seg.shortcut;

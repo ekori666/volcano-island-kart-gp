@@ -178,14 +178,10 @@ function drawPills(ctx, x, y, time) {
   let cy = y;
   for (const pill of pills) {
     ctx.save();
-    ctx.font = `700 19px ${FONT_LABEL}`;
+    ctx.font = `700 14px ${FONT_LABEL}`;
     const tw = ctx.measureText(pill.text).width;
-    const pw = tw + 30;
-    if (cx + pw > x + 520 && cx > x) {
-      cx = x;
-      cy += 44;
-    }
-    rr(ctx, cx, cy, pw, 34, 17);
+    const pw = tw + 20;
+    rr(ctx, cx, cy, pw, 28, 14);
     ctx.fillStyle = 'rgba(14,10,28,0.9)';
     ctx.fill();
     ctx.lineWidth = 2.5;
@@ -194,7 +190,7 @@ function drawPills(ctx, x, y, time) {
     ctx.fillStyle = pill.color;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText(pill.text, cx + 15, cy + 18 + Math.sin(time * 2 + cx * 0.01) * 0.6);
+    ctx.fillText(pill.text, cx + 10, cy + 14 + Math.sin(time * 2 + cx * 0.01) * 0.6);
     ctx.restore();
     cx += pw + 10;
   }
@@ -270,10 +266,9 @@ export function drawTitle(ctx, selectedTrack, time, mirror = false) {
   // Live-count pills.
   drawPills(ctx, lx, 264, time);
 
-  // 3-line story.
+  // 2-line story.
   const storyFont = `600 19px ${FONT_LABEL}`;
   const story = [
-    'Volcano Island Kart GP — 8 tracks, 16 layouts, 16 racers, 12 items, 96 named corners, 24 shortcuts, 8-round championship cup.',
     'Drift the bends, smash ? boxes, draft rivals and rocket past fifteen rivals for the GP crown.',
     'Sakura shrines, neon harbors and mirage dunes are all waiting on the grid tonight.',
   ];
@@ -290,7 +285,7 @@ export function drawTitle(ctx, selectedTrack, time, mirror = false) {
 
   // Controls + rules + fairness panel (two columns + fairness line).
   const boxY = 510;
-  const boxH = 100;
+  const boxH = 130;
   ctx.save();
   rr(ctx, lx, boxY, colW, boxH, 14);
   ctx.fillStyle = 'rgba(14,10,28,0.92)';
@@ -308,27 +303,24 @@ export function drawTitle(ctx, selectedTrack, time, mirror = false) {
   const col1 = [
     'Drive: ↑/W gas · ↓/S brake · ←→/A D steer',
     'SHIFT hold drift (blue/orange/purple tiers) · SPACE/E item',
-    'P pause · R restart · M mute · H help',
   ];
   const col2 = [
-    'Drift: hold SHIFT, release tiered boost.',
     'Slipstream + shortcuts boost speed.',
     '? boxes give items · blue pads boost.',
   ];
   ctx.save();
   ctx.font = ruleFont;
-  for (let i = 0; i < 3; i += 1) {
-    // two-column rules text drawn below
+  for (let i = 0; i < 2; i += 1) {
     const ly2 = boxY + 54 + i * 25;
     txt(ctx, col1[i], lx + 16, ly2, ruleFont, '#f4ecff', 'left', 'rgba(10,6,20,0.95)', 3);
     txt(ctx, col2[i], lx + 380, ly2, ruleFont, '#f4ecff', 'left', 'rgba(10,6,20,0.95)', 3);
   }
   ctx.restore();
-  txt(ctx, 'Fairness: AI rubber-banding is capped — clean lines, drift boosts, slipstream and shortcuts win.', lx + 16, boxY + boxH - 18, `700 17px ${FONT_LABEL}`, '#8ff3ff', 'left', 'rgba(10,6,20,0.95)', 3);
+  txt(ctx, 'Fairness: AI rubber-banding is capped — clean lines, drift boosts, slipstream and shortcuts win.', lx + 16, boxY + 108, `700 17px ${FONT_LABEL}`, '#8ff3ff', 'left', 'rgba(10,6,20,0.95)', 3);
 
-  // Footer lines (left).
-  txt(ctx, 'Desktop Chrome · keyboard + mouse · offline · no network requests', lx, 612, `600 17px ${FONT_LABEL}`, '#d9d0ee', 'left', 'rgba(10,6,20,0.95)', 3);
-  txt(ctx, 'Original art, sound & names, all drawn and synthesized in code.', lx, 636, `600 17px ${FONT_LABEL}`, '#d9d0ee', 'left', 'rgba(10,6,20,0.95)', 3);
+  // Footer lines (left), below the controls panel with a clear gap.
+  txt(ctx, 'Desktop Chrome · keyboard + mouse · offline · no network requests', lx, 650, `600 17px ${FONT_LABEL}`, '#d9d0ee', 'left', 'rgba(10,6,20,0.95)', 3);
+  txt(ctx, 'Original art, sound & names, all drawn and synthesized in code.', lx, 674, `600 17px ${FONT_LABEL}`, '#d9d0ee', 'left', 'rgba(10,6,20,0.95)', 3);
 
   // Mirror toggle button (top right).
   const mt = TITLE_LAYOUT.mirrorToggle;
@@ -656,13 +648,8 @@ export function drawResults(ctx, race, time) {
     const ry = ty0 + 72 + i * rowH;
     ctx.save();
     rr(ctx, tx0 + 12, ry, tw - 24, rowH - 6, 10);
-    ctx.fillStyle = e.isPlayer ? 'rgba(255,176,46,0.16)' : i % 2 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.03)';
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.03)';
     ctx.fill();
-    if (e.isPlayer) {
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = '#ffb02e';
-      ctx.stroke();
-    }
     ctx.restore();
     const base = ry + 27;
     txt(ctx, String(e.position), tx0 + 34, base, `400 30px ${FONT_DISPLAY}`, e.position === 1 ? '#ffe14a' : '#fff8ea', 'center', 'rgba(10,6,20,0.95)', 4);
