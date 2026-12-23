@@ -308,23 +308,24 @@ export function renderWorld(ctx, race) {
     if (pr.seg.shortcut) {
       const sc = pr.seg.shortcut;
       const so = mirror ? -sc.x : sc.x;
-      const baseX = pr.it.x + so * pr.it.w;
-      const size = pr.it.w * 0.9;
-      if (size >= 2.5 && baseX >= -size * 6 && baseX <= W + size * 6) {
+      let baseX = pr.it.x + so * pr.it.w;
+      const size = pr.it.w * 0.5;
+      if (size >= 2.5) {
+        const drawX = Math.max(size + 20, Math.min(W - size - 20, baseX));
         objects.push({ depth: pr.z1, draw: () => {
           ctx.save();
-          ctx.translate(baseX, pr.it.y);
+          ctx.translate(drawX, pr.it.y);
           ctx.scale(size / 40, size / 40);
           ctx.fillStyle = 'rgba(20,40,80,0.85)';
-          ctx.fillRect(-28, -46, 56, 62);
+          ctx.fillRect(-30, -24, 60, 40);
           ctx.strokeStyle = '#8ff3ff';
           ctx.lineWidth = 3;
-          ctx.strokeRect(-28, -46, 56, 62);
+          ctx.strokeRect(-30, -24, 60, 40);
           ctx.fillStyle = '#8ff3ff';
-          ctx.font = '700 12px sans-serif';
+          ctx.font = '700 7px sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText('SHORTCUT', 0, -26);
+          ctx.fillText('SHORTCUT', 0, -10);
           // chevron
           ctx.beginPath();
           ctx.moveTo(-12, 4);

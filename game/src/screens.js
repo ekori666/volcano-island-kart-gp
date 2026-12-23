@@ -181,7 +181,7 @@ function drawPills(ctx, x, y, time) {
     ctx.font = `700 19px ${FONT_LABEL}`;
     const tw = ctx.measureText(pill.text).width;
     const pw = tw + 30;
-    if (cx + pw > x + 652 && cx > x) {
+    if (cx + pw > x + 520 && cx > x) {
       cx = x;
       cy += 44;
     }
@@ -289,8 +289,8 @@ export function drawTitle(ctx, selectedTrack, time, mirror = false) {
   ctx.restore();
 
   // Controls + rules + fairness panel (two columns + fairness line).
-  const boxY = 414;
-  const boxH = 170;
+  const boxY = 510;
+  const boxH = 100;
   ctx.save();
   rr(ctx, lx, boxY, colW, boxH, 14);
   ctx.fillStyle = 'rgba(14,10,28,0.92)';
@@ -311,8 +311,8 @@ export function drawTitle(ctx, selectedTrack, time, mirror = false) {
     'P pause · R restart · M mute · H help',
   ];
   const col2 = [
-    'Drift: hold SHIFT, release for tiered boost.',
-    'Slipstream: draft rivals for burst · shortcuts skip ahead.',
+    'Drift: hold SHIFT, release tiered boost.',
+    'Slipstream + shortcuts boost speed.',
     '? boxes give items · blue pads boost.',
   ];
   ctx.save();
@@ -656,7 +656,7 @@ export function drawResults(ctx, race, time) {
     const ry = ty0 + 72 + i * rowH;
     ctx.save();
     rr(ctx, tx0 + 12, ry, tw - 24, rowH - 6, 10);
-    ctx.fillStyle = e.isPlayer ? 'rgba(255,176,46,0.28)' : i % 2 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.03)';
+    ctx.fillStyle = e.isPlayer ? 'rgba(255,176,46,0.16)' : i % 2 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.03)';
     ctx.fill();
     if (e.isPlayer) {
       ctx.lineWidth = 2.5;

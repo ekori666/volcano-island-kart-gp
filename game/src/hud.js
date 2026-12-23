@@ -277,8 +277,8 @@ function drawSpeedPanel(ctx, race, x, y, w, h) {
   ctx.restore();
 
   // Slipstream meter.
-  const ssy = y + 156;
-  label(ctx, 'SLIPSTREAM', x + 16, ssy - 2, `700 14px ${FONT_LABEL}`, player.slipstream > 0.6 ? '#8ff3ff' : '#ffd9a0', 'left', 'rgba(10,6,20,0.95)', 3);
+  const ssy = y + 162;
+  label(ctx, 'SLIPSTREAM', x + 16, y + 150, `700 14px ${FONT_LABEL}`, player.slipstream > 0.6 ? '#8ff3ff' : '#ffd9a0', 'left', 'rgba(10,6,20,0.95)', 3);
   const ssx = x + 16;
   const ssbw = w - 32;
   const ssbh = 10;

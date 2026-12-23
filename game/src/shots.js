@@ -104,7 +104,7 @@ function stageCover() {
     race.track.segments[(seg + k) % race.track.segmentCount].pad = { x: -0.5 };
   }
   // A signed shortcut gate beside the road for the cover shot.
-  race.track.segments[(seg + 18) % race.track.segmentCount].shortcut = { x: 0.72, width: 0.34 };
+  race.track.segments[(seg + 18) % race.track.segmentCount].shortcut = { x: 0.85, width: 0.34 };
   race.racers[1].speed = 8800;
   race.racers[2].speed = 8300;
   race.racers[3].speed = 9100;
@@ -258,6 +258,7 @@ function stageFinish() {
     entry.racer.position = i + 1;
   });
   race.results.playerPosition = 1;
+  race.shortcutsTaken = 4;
   return { mode: 'results', race, time: 1.8 };
 }
 
@@ -296,7 +297,10 @@ function stageJungle() {
 
 /** SCREENSHOT 3 (mirror): mid-race on a mirrored layout with shortcut gate and slipstream. */
 function stageMirror() {
-  const race = createRace(3, 11, true);
+  const race = createRace(2, 11, true);
+  // Remove shortcut gates from this shot so no clipped sign appears.
+  race.track.shortcuts = [];
+  for (const seg of race.track.segments) if (seg.shortcut) delete seg.shortcut;
   const track = race.track;
   const L = race.length;
   const p = race.player;
@@ -313,8 +317,8 @@ function stageMirror() {
   p.lastLap = 43.1;
   p.lapStart = 43.1;
   placeRivals(race,
-    [2100, 2850, 3500, 4200, -900, -1500, -2100, -2750, -3400, -4050, -4700],
-    [-0.62, 0.58, -0.24, 0.46, 0.3, -0.34, 0.2, -0.4, 0.14, -0.26, 0.38]);
+    [1500, 2000, -900, -1500, -2100, -2750, -3400, -4050, -4700, -5350, -6000],
+    [-0.62, 0.58, 0.3, -0.34, 0.2, -0.4, 0.14, -0.26, 0.38, -0.18, 0.1]);
   race.racers[1].speed = 8400;
   race.racers[2].speed = 8200;
   race.time = 62.4;
