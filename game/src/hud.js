@@ -66,7 +66,8 @@ function wrapTwo(ctx, text, font, maxWidth) {
 function drawMinimap(ctx, race, x, y, w, h) {
   const track = race.track;
   panel(ctx, x, y, w, h, track.accent);
-  label(ctx, `${track.name.toUpperCase()}${race.mirror ? ' · MIRROR' : ''}`, x + w / 2, y + 27, `400 20px ${FONT_DISPLAY}`, '#fff3d6', 'center', 'rgba(12,8,22,0.95)', 4);
+  const shortName = track.name.toUpperCase().split(' ')[0];
+  label(ctx, `${shortName}${race.mirror ? ' · MIRROR' : ''}`, x + w / 2, y + 27, `400 16px ${FONT_DISPLAY}`, '#fff3d6', 'center', 'rgba(12,8,22,0.95)', 4);
 
   const cx = x + w / 2;
   const cy = y + 40 + (h - 52) / 2;
