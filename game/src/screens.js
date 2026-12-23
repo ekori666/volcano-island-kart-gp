@@ -12,14 +12,14 @@ const H = CANVAS_H;
 /** Clickable regions shared with main.js. */
 export const TITLE_LAYOUT = {
   cards: [
-    { x: 710, y: 62, w: 170, h: 104 },
-    { x: 890, y: 62, w: 170, h: 104 },
-    { x: 1070, y: 62, w: 170, h: 104 },
-    { x: 795, y: 176, w: 170, h: 104 },
-    { x: 975, y: 176, w: 170, h: 104 },
+    { x: 684, y: 62, w: 184, h: 112 },
+    { x: 878, y: 62, w: 184, h: 112 },
+    { x: 1072, y: 62, w: 184, h: 112 },
+    { x: 781, y: 186, w: 184, h: 112 },
+    { x: 975, y: 186, w: 184, h: 112 },
   ],
-  start: { x: 710, y: 300, w: 258, h: 74 },
-  championship: { x: 982, y: 300, w: 258, h: 74 },
+  start: { x: 684, y: 300, w: 258, h: 74 },
+  championship: { x: 956, y: 300, w: 258, h: 74 },
   pauseResume: { x: 480, y: 548, w: 320, h: 46 },
 };
 export const RESULTS_LAYOUT = {
@@ -319,7 +319,7 @@ export function drawTitle(ctx, selectedTrack, time) {
   txt(ctx, 'Original art, sound & names, all drawn and synthesized in code.', lx, 636, `600 17px ${FONT_LABEL}`, '#d9d0ee', 'left', 'rgba(10,6,20,0.95)', 3);
 
   // Right column: track select cards + Start.
-  const rx = 708;
+  const rx = 684;
   txt(ctx, 'CHOOSE YOUR CIRCUIT', rx + 2, 54, `400 26px ${FONT_DISPLAY}`, '#fff3d6', 'left', 'rgba(10,6,20,0.95)', 6);
   for (let i = 0; i < TRACKS.length; i += 1) {
     const track = TRACKS[i];
@@ -340,34 +340,48 @@ export function drawTitle(ctx, selectedTrack, time) {
     ctx.restore();
 
     const cardTxt = selected ? '#fff8ea' : '#e2daee';
-    drawTrackPreview(ctx, track, card.x + 8, card.y + 8, 104, card.h - 16);
+    drawTrackPreview(ctx, track, card.x + 8, card.y + 8, 64, card.h - 16);
 
-    const tx = card.x + 120;
-    txt(ctx, `0${i + 1}`, card.x + card.w - 12, card.y + 24, `400 20px ${FONT_DISPLAY}`, selected ? '#ffb02e' : 'rgba(255,255,255,0.4)', 'right', 'rgba(10,6,20,0.9)', 4);
-    txt(ctx, track.name, tx, card.y + 30, `400 22px ${FONT_DISPLAY}`, cardTxt, 'left', 'rgba(10,6,20,0.95)', 5);
-    txt(ctx, track.tagline, tx, card.y + 50, `600 15px ${FONT_LABEL}`, '#ffd9a0', 'left', 'rgba(10,6,20,0.95)', 3);
+    const tx = card.x + 80;
+    const maxTextW = card.w - 88;
+    txt(ctx, `0${i + 1}`, card.x + card.w - 10, card.y + 20, `400 18px ${FONT_DISPLAY}`, selected ? '#ffb02e' : 'rgba(255,255,255,0.4)', 'right', 'rgba(10,6,20,0.9)', 4);
+    const nameSize = fitFont(ctx, track.name, 400, 14, maxTextW, FONT_DISPLAY);
+    txt(ctx, track.name, tx, card.y + 24, `400 ${nameSize}px ${FONT_DISPLAY}`, cardTxt, 'left', 'rgba(10,6,20,0.95)', 4);
+    const tagFont = `600 11px ${FONT_LABEL}`;
+    const tagLines = wrapLines(ctx, track.tagline, tagFont, maxTextW).slice(0, 2);
+    let ty = card.y + 38;
+    for (const line of tagLines) {
+      txt(ctx, line, tx, ty, tagFont, '#ffd9a0', 'left', 'rgba(10,6,20,0.95)', 3);
+      ty += 13;
+    }
 
-    // mini pills
+    // mini pills (wrap to a second row if needed, keep inside the card)
     const chips = [`${COUNTS.laps} LAPS`, 'GRID 12', track.night ? 'NIGHT' : track.skyType === 'day' ? 'BRIGHT DAY' : 'SUNSET'];
+    const chipFont = `700 11px ${FONT_LABEL}`;
+    ctx.save();
+    ctx.font = chipFont;
     let cx = tx;
+    let cy = ty + 4;
     for (let c = 0; c < chips.length; c += 1) {
-      ctx.save();
-      ctx.font = `700 14px ${FONT_LABEL}`;
-      const cw = ctx.measureText(chips[c]).width + 14;
-      rr(ctx, cx, card.y + 62, cw, 20, 10);
+      const cw = ctx.measureText(chips[c]).width + 12;
+      if (cx + cw > card.x + card.w - 6 && cx > tx) {
+        cx = tx;
+        cy += 16;
+      }
+      rr(ctx, cx, cy, cw, 16, 8);
       ctx.fillStyle = 'rgba(255,255,255,0.1)';
       ctx.fill();
       ctx.strokeStyle = c === 0 ? track.accent : 'rgba(255,255,255,0.3)';
-      ctx.lineWidth = 1.4;
+      ctx.lineWidth = 1.2;
       ctx.stroke();
       ctx.fillStyle = c === 0 ? '#fff8ea' : '#e2daee';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText(chips[c], cx + 7, card.y + 73);
-      ctx.restore();
-      cx += cw + 6;
+      ctx.fillText(chips[c], cx + 6, cy + 8.5);
+      cx += cw + 4;
     }
-    txt(ctx, selected ? 'SELECTED' : 'Click to pick', tx, card.y + 92, `600 14px ${FONT_LABEL}`, selected ? '#ffd23f' : '#bfb5d6', 'left', 'rgba(10,6,20,0.95)', 3);
+    ctx.restore();
+    txt(ctx, selected ? 'SELECTED' : 'Click to pick', tx, card.y + card.h - 14, `600 12px ${FONT_LABEL}`, selected ? '#ffd23f' : '#bfb5d6', 'left', 'rgba(10,6,20,0.95)', 3);
   }
 
   // Mode buttons.
