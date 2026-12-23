@@ -391,6 +391,17 @@ export function buildTrack(def, index) {
     }
   }
 
+  // 3 shortcut gates per track: a narrow lane that skips ahead when driven through.
+  const shortcutSegs = [260, 620, 1000];
+  const shortcuts = [];
+  for (const ss of shortcutSegs) {
+    if (ss < N - 60) {
+      const sx = (hash2(ss, def.seed + 17) < 0.5 ? -1 : 1) * 0.72;
+      shortcuts.push({ seg: ss, x: sx, skip: 620, width: 0.34 });
+      segments[ss].shortcut = { x: sx, width: 0.34 };
+    }
+  }
+
   return {
     index,
     id: def.id,
@@ -407,6 +418,7 @@ export function buildTrack(def, index) {
     segments,
     boxes,
     pads,
+    shortcuts,
     mapPath: buildMapPath(def.id),
     corners: def.cornerNames || [],
   };
@@ -424,5 +436,7 @@ if (TRACKS.reduce((n, t) => n + (t.corners ? t.corners.length : 0), 0) !== COUNT
 if (new Set(TRACKS.flatMap((t) => t.corners || [])).size !== COUNTS.corners) throw new Error('count mismatch: corner names must be unique');
 if (!TRACKS.every((t) => t.corners && t.corners.length === 12)) throw new Error('count mismatch: every track must have 12 named corners');
 if (!TRACKS.every((t) => t.laps === COUNTS.laps)) throw new Error('count mismatch: every track must be 3 laps');
+if (!TRACKS.every((t) => Array.isArray(t.shortcuts) && t.shortcuts.length === 3)) throw new Error('count mismatch: every track must have 3 shortcuts');
+if (TRACKS.reduce((n, t) => n + (t.shortcuts ? t.shortcuts.length : 0), 0) !== COUNTS.shortcuts) throw new Error('count mismatch: expected 24 shortcuts');
 if (new Set(TRACKS.map((t) => t.name)).size !== COUNTS.tracks) throw new Error('count mismatch: track names must be unique');
 if (new Set(ITEMS.map((t) => t.id)).size !== COUNTS.items) throw new Error('count mismatch: item ids must be unique');

@@ -3,7 +3,7 @@
 
 import { COUNTS, LAPS, SEG_LEN, MAX_SPEED, BOOST_SPEED, STEP } from './config.js';
 import { RACERS, TRACKS } from './data.js';
-import { checkPickups, useItem, stepProjectiles, stepItemBoxes } from './items.js';
+import { checkPickups, useItem, stepProjectiles, stepItemBoxes, crossedWorld } from './items.js';
 
 /** Small deterministic RNG (mulberry32) so seeded shots replay identically. */
 export function makeRng(seed) {
@@ -58,7 +58,8 @@ export function makeRacer(def, index, dist, x) {
     x, dist, prevDist: dist, speed: 0, steer: 0,
     spinTimer: 0, spinDir: index % 2 === 0 ? 1 : -1, graceTimer: 0,
     boostTimer: 0, starTimer: 0, ghostTimer: 0, shrinkTimer: 0, hitFlash: 0,
-    drifting: false, driftDir: 1, driftCharge: 0,
+    drifting: false, driftDir: 1, driftCharge: 0, driftTier: 0,
+    slipstream: 0,
     item: null, itemTimer: 0, itemCooldown: 0,
     lapStart: 0, bestLap: null, lastLap: null, lapTimes: [],
     finished: false, finishTime: null, position: index + 1, overtakeFlash: 0,
@@ -70,9 +71,10 @@ export function makeRacer(def, index, dist, x) {
   };
 }
 
-/** Create a fresh 3-lap race on the given track for all 12 racers. */
-export function createRace(trackIndex, seed = 1) {
-  const track = TRACKS[trackIndex] || TRACKS[0];
+/** Create a fresh 3-lap race on the given track for all 12 racers. mirror flips the layout. */
+export function createRace(trackIndex, seed = 1, mirror = false) {
+  const baseTrack = TRACKS[trackIndex] || TRACKS[0];
+  const track = mirror ? { ...baseTrack, mirror: true } : { ...baseTrack, mirror: false };
   const racers = [];
   const player = makeRacer(RACERS[0], 0, -1260, 0);
   racers.push(player);
@@ -109,6 +111,8 @@ export function createRace(trackIndex, seed = 1) {
     driftBoosts: 0,
     itemsUsed: 0,
     overtakeCooldown: 0,
+    mirror,
+    shortcutsTaken: 0,
   };
   return race;
 }
@@ -138,7 +142,8 @@ export function spinRacer(race, racer, cause) {
 function curveAtZ(race, z) {
   const N = race.segmentCount;
   const idx = Math.floor((((z % race.length) + race.length) % race.length) / SEG_LEN) % N;
-  return race.track.segments[idx].curve;
+  const c = race.track.segments[idx].curve;
+  return race.mirror ? -c : c;
 }
 
 /** Player-controlled physics: accelerate/brake/steer, drift charge -> mini-turbo, off-road, barriers. */
@@ -168,10 +173,12 @@ function stepPlayer(race, racer, dt, input) {
     racer.x += racer.driftDir * 0.55 * dt * (0.45 + 0.55 * Math.min(1, ratio));
   } else if (racer.drifting) {
     if (racer.driftCharge >= 0.38 && !racer.finished) {
-      const boost = 0.45 + Math.min(1.25, racer.driftCharge * 0.8);
+      const tier = racer.driftCharge >= 1.15 ? 3 : racer.driftCharge >= 0.75 ? 2 : 1;
+      const boost = tier === 3 ? 1.1 : tier === 2 ? 0.75 : 0.45;
+      racer.driftTier = tier;
       racer.boostTimer = Math.max(racer.boostTimer, boost);
       race.driftBoosts += 1;
-      race.events.push({ type: 'drift-boost', racer, amount: racer.driftCharge });
+      race.events.push({ type: 'drift-boost', racer, amount: racer.driftCharge, tier });
       addEffect(race, 'pickRing', zOf(race, racer), racer.x, 0.4);
     }
     racer.drifting = false;
@@ -188,6 +195,28 @@ function stepPlayer(race, racer, dt, input) {
     racer.x = clamp(racer.x, -1.24, 1.24);
     racer.speed *= Math.max(0, 1 - 1.6 * dt);
     if (racer.speed > MAX_SPEED * 0.3) race.events.push({ type: 'bump', racer });
+  }
+
+  // Slipstream drafting: stay behind a rival to fill the meter, then burst.
+  let draftTarget = null;
+  let bestDraft = 900;
+  for (const other of race.racers) {
+    if (other === racer || other.finished) continue;
+    const d = forwardDist(race, racer.dist, other.dist);
+    if (d > 180 && d < 900 && Math.abs(other.x - racer.x) < 0.45) {
+      if (d < bestDraft) { bestDraft = d; draftTarget = other; }
+    }
+  }
+  if (draftTarget && racer.speed > MAX_SPEED * 0.6) {
+    racer.slipstream = Math.min(1, (racer.slipstream || 0) + dt * 0.9);
+    if (racer.slipstream >= 1) {
+      racer.boostTimer = Math.max(racer.boostTimer, 0.9);
+      racer.slipstream = 0;
+      race.events.push({ type: 'slipstream', racer });
+      addEffect(race, 'burst', zOf(race, racer), racer.x, 0.4);
+    }
+  } else {
+    racer.slipstream = Math.max(0, (racer.slipstream || 0) - dt * 1.4);
   }
 
   // Speed.
@@ -227,6 +256,15 @@ function stepAI(race, racer, dt) {
     ai.targetLane = clamp(lane, -0.72, 0.72);
   }
 
+  // Occasionally aim for a shortcut gate when one is ahead.
+  for (const sc of (race.track.shortcuts || [])) {
+    const d = forwardDist(race, zOf(race, racer), sc.seg * SEG_LEN);
+    if (d > 0 && d < 1800 && race.rng() < 0.35) {
+      const gx = race.mirror ? -sc.x : sc.x;
+      ai.targetLane = clamp(ai.targetLane * 0.5 + gx * 0.5, -0.72, 0.72);
+    }
+  }
+
   // Steer around nearby rivals.
   let avoid = 0;
   for (const other of race.racers) {
@@ -264,9 +302,12 @@ function stepAI(race, racer, dt) {
     }
     racer.driftCharge = Math.min(1.5, racer.driftCharge + dt);
   } else if (racer.drifting) {
-    if (racer.driftCharge > 1.05 && !racer.finished) {
-      racer.boostTimer = Math.max(racer.boostTimer, 0.85);
-      race.events.push({ type: 'drift-boost', racer, amount: racer.driftCharge });
+    if (racer.driftCharge > 0.38 && !racer.finished) {
+      const tier = racer.driftCharge >= 1.15 ? 3 : racer.driftCharge >= 0.75 ? 2 : 1;
+      const boost = tier === 3 ? 0.95 : tier === 2 ? 0.72 : 0.55;
+      racer.driftTier = tier;
+      racer.boostTimer = Math.max(racer.boostTimer, boost);
+      race.events.push({ type: 'drift-boost', racer, amount: racer.driftCharge, tier });
     }
     racer.drifting = false;
     racer.driftCharge = 0;
@@ -430,6 +471,25 @@ export function stepRace(race, dt, input = {}) {
     }
 
     racer.dist += racer.speed * dt;
+
+    // Shortcut gates: driving through the narrow lane skips ahead.
+    if (!racer.finished && race.track.shortcuts) {
+      for (const s of race.track.shortcuts) {
+        const gateZ = s.seg * SEG_LEN;
+        const at = crossedWorld(racer.prevDist, racer.dist, gateZ, race.length);
+        if (at === null) continue;
+        const gx = race.mirror ? -s.x : s.x;
+        if (Math.abs(racer.x - gx) > s.width + 0.12) continue;
+        racer.dist += race.mirror ? s.skip : s.skip;
+        if (racer.isPlayer) {
+          race.shortcutsTaken += 1;
+          race.events.push({ type: 'shortcut', racer });
+          addFlash(race, 'SHORTCUT!', '#8ff3ff', 1.2);
+          addEffect(race, 'burst', at, racer.x, 0.5);
+        }
+        break;
+      }
+    }
 
     // Lap crossings and the finish line.
     const prevIdx = Math.floor(racer.prevDist / L);

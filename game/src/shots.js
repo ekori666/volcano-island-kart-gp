@@ -85,8 +85,10 @@ function stageCover() {
   p.speed = 10900;
   p.drifting = true;
   p.driftDir = curveAtPlayer > 0 ? 1 : -1;
-  p.driftCharge = 0.86;
+  p.driftCharge = 1.2;
+  p.driftTier = 3;
   p.boostTimer = 1.45;
+  p.slipstream = 0.85;
   p.item = 'turbo';
   p.lapTimes = [41.86];
   p.bestLap = 41.86;
@@ -101,6 +103,8 @@ function stageCover() {
   for (let k = 10; k <= 12; k += 1) {
     race.track.segments[(seg + k) % race.track.segmentCount].pad = { x: -0.5 };
   }
+  // A signed shortcut gate beside the road for the cover shot.
+  race.track.segments[(seg + 18) % race.track.segmentCount].shortcut = { x: 0.72, width: 0.34 };
   race.racers[1].speed = 8800;
   race.racers[2].speed = 8300;
   race.racers[3].speed = 9100;
@@ -290,9 +294,44 @@ function stageJungle() {
   return { mode: 'race', race };
 }
 
-/** Build the named screenshot scene (cover, title, jungle, finish). */
+/** SCREENSHOT 3 (mirror): mid-race on a mirrored layout with shortcut gate and slipstream. */
+function stageMirror() {
+  const race = createRace(3, 11, true);
+  const track = race.track;
+  const L = race.length;
+  const p = race.player;
+  p.dist = L + 120 * 200 + 80;
+  p.prevDist = p.dist;
+  p.x = -0.18;
+  p.steer = 1;
+  p.speed = 10800;
+  p.boostTimer = 1.6;
+  p.slipstream = 0.9;
+  p.item = 'triple';
+  p.lapTimes = [43.1];
+  p.bestLap = 43.1;
+  p.lastLap = 43.1;
+  p.lapStart = 43.1;
+  placeRivals(race,
+    [2100, 2850, 3500, 4200, -900, -1500, -2100, -2750, -3400, -4050, -4700],
+    [-0.62, 0.58, -0.24, 0.46, 0.3, -0.34, 0.2, -0.4, 0.14, -0.26, 0.38]);
+  race.racers[1].speed = 8400;
+  race.racers[2].speed = 8200;
+  race.time = 62.4;
+  race.countdown = 0;
+  race.phase = 'racing';
+  race.goFlash = 0;
+  race.boxes.forEach((b) => { b.active = true; b.timer = 0; });
+  addFlash(race, 'SLIPSTREAM!', '#8ff3ff', 1.5);
+  addFlash(race, 'RIVER BEND', '#8ff3ff', 1.5);
+  updatePositions(race);
+  return { mode: 'race', race };
+}
+
+/** Build the named screenshot scene (cover, title, mirror, finish). */
 export function stageShot(name) {
   if (name === 'title') return stageTitle();
+  if (name === 'mirror') return stageMirror();
   if (name === 'coral') return stageCoral();
   if (name === 'jungle') return stageJungle();
   if (name === 'finish') return stageFinish();

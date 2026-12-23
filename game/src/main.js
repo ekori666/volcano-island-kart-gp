@@ -29,6 +29,7 @@ const audio = createAudio();
 
 let mode = 'title'; // 'title' | 'race' | 'paused' | 'results'
 let selectedTrack = 0;
+let selectedMirror = false;
 let championship = null; // { active, trackIndex, points, completedTrack }
 let titleRace = null;
 let race = null;
@@ -53,7 +54,7 @@ function startTitleRace(index) {
 function startRace(trackIndex) {
   selectedTrack = Math.max(0, Math.min(TRACKS.length - 1, trackIndex));
   if (championship && championship.active) selectedTrack = championship.trackIndex;
-  race = createRace(selectedTrack, baseSeed + selectedTrack * 13);
+  race = createRace(selectedTrack, baseSeed + selectedTrack * 13, selectedMirror);
   race.championship = championship && championship.active ? championship : null;
   race.cupAwarded = false;
   mode = 'race';
@@ -125,6 +126,11 @@ function handleEvents(r) {
     } else if (ev.type === 'corner' && ev.racer.isPlayer) {
       audio.pickup();
       addFlash(race, ev.name, '#8ff3ff', 1.2);
+    } else if (ev.type === 'shortcut' && ev.racer.isPlayer) {
+      audio.boost();
+    } else if (ev.type === 'slipstream' && ev.racer.isPlayer) {
+      audio.boost();
+      addFlash(race, 'SLIPSTREAM!', '#8ff3ff', 0.9);
     } else if (ev.type === 'respawn' && ev.racer.isPlayer) {
       addFlash(r, 'BACK ON TRACK', '#ffd9a0', 0.9);
     }
@@ -241,6 +247,7 @@ function onPointerDown(ev) {
         return;
       }
     }
+    if (inRect(pt, TITLE_LAYOUT.mirrorToggle)) { selectedMirror = !selectedMirror; startTitleRace(selectedTrack); return; }
     if (inRect(pt, TITLE_LAYOUT.start)) startRace(selectedTrack);
     else if (inRect(pt, TITLE_LAYOUT.championship)) startChampionship();
   } else if (mode === 'paused') {
@@ -287,7 +294,7 @@ async function runShot(name) {
       drawHud(ctx, scene.race);
     } else if (scene.mode === 'title') {
       renderWorld(ctx, scene.race);
-      drawTitle(ctx, scene.trackIndex || 0, scene.time || 2);
+      drawTitle(ctx, scene.trackIndex || 0, scene.time || 2, selectedMirror);
     } else if (scene.mode === 'results') {
       renderWorld(ctx, scene.race);
       drawResults(ctx, scene.race, scene.time || 1.6);
@@ -322,7 +329,7 @@ function runGame() {
       if (titleRace.phase === 'finished' || titleRace.time > 48) startTitleRace(selectedTrack);
       titleRace.events = [];
       renderWorld(ctx, titleRace);
-      drawTitle(ctx, selectedTrack, nowSec);
+      drawTitle(ctx, selectedTrack, nowSec, selectedMirror);
       audio.engine(0, false, false);
       audio.drift(false);
     } else if (mode === 'race') {

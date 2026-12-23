@@ -66,7 +66,7 @@ function wrapTwo(ctx, text, font, maxWidth) {
 function drawMinimap(ctx, race, x, y, w, h) {
   const track = race.track;
   panel(ctx, x, y, w, h, track.accent);
-  label(ctx, track.name.toUpperCase(), x + w / 2, y + 27, `400 20px ${FONT_DISPLAY}`, '#fff3d6', 'center', 'rgba(12,8,22,0.95)', 4);
+  label(ctx, `${track.name.toUpperCase()}${race.mirror ? ' · MIRROR' : ''}`, x + w / 2, y + 27, `400 20px ${FONT_DISPLAY}`, '#fff3d6', 'center', 'rgba(12,8,22,0.95)', 4);
 
   const cx = x + w / 2;
   const cy = y + 40 + (h - 52) / 2;
@@ -263,6 +263,42 @@ function drawSpeedPanel(ctx, race, x, y, w, h) {
     ctx.lineTo(bx + (bw * k) / 5, by + bh - 2);
     ctx.stroke();
   }
+  // Drift tier pips (blue -> orange -> purple).
+  const tierColors = ['#27b6ff', '#ff8a1f', '#b07bff'];
+  for (let t = 0; t < 3; t += 1) {
+    ctx.beginPath();
+    ctx.arc(bx + bw - 12 - (2 - t) * 16, by - 10, 5, 0, Math.PI * 2);
+    ctx.fillStyle = (player.driftTier || 0) >= t + 1 ? tierColors[t] : 'rgba(255,255,255,0.18)';
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(10,6,20,0.9)';
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Slipstream meter.
+  const ssy = y + 156;
+  label(ctx, 'SLIPSTREAM', x + 16, ssy - 2, `700 14px ${FONT_LABEL}`, player.slipstream > 0.6 ? '#8ff3ff' : '#ffd9a0', 'left', 'rgba(10,6,20,0.95)', 3);
+  const ssx = x + 16;
+  const ssbw = w - 32;
+  const ssbh = 10;
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(ssx, ssy, ssbw, ssbh, 5);
+  ctx.fillStyle = 'rgba(38,26,58,0.95)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  if (player.slipstream > 0.01) {
+    ctx.beginPath();
+    ctx.roundRect(ssx + 2, ssy + 2, Math.max(4, (ssbw - 4) * player.slipstream), ssbh - 4, 4);
+    const sg = ctx.createLinearGradient(ssx, 0, ssx + ssbw, 0);
+    sg.addColorStop(0, '#6fd6ff');
+    sg.addColorStop(1, '#ffffff');
+    ctx.fillStyle = sg;
+    ctx.fill();
+  }
   ctx.restore();
 }
 
@@ -320,7 +356,7 @@ export function drawHud(ctx, race) {
   drawMinimap(ctx, race, CANVAS_W - 228, 14, 212, 208);
 
   // Speed + drift meter (bottom-right).
-  drawSpeedPanel(ctx, race, CANVAS_W - 240, 552, 224, 154);
+  drawSpeedPanel(ctx, race, CANVAS_W - 240, 534, 224, 178);
 
   // Item slot (bottom-left).
   drawItemSlot(ctx, race, 16, 570, 248, 136);

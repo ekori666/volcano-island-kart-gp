@@ -23,6 +23,7 @@ export const TITLE_LAYOUT = {
   ],
   start: { x: 640, y: 340, w: 258, h: 74 },
   championship: { x: 912, y: 340, w: 258, h: 74 },
+  mirrorToggle: { x: 1080, y: 24, w: 180, h: 40 },
   pauseResume: { x: 480, y: 548, w: 320, h: 46 },
 };
 export const RESULTS_LAYOUT = {
@@ -166,9 +167,11 @@ function drawTrackPreview(ctx, track, x, y, w, h) {
 function drawPills(ctx, x, y, time) {
   const pills = [
     { text: `${COUNTS.tracks} TRACKS`, color: '#ffb02e' },
+    { text: `${COUNTS.layouts} LAYOUTS`, color: '#b07bff' },
     { text: `${COUNTS.racers} RACERS`, color: '#5fd6ff' },
     { text: `${COUNTS.items} ITEMS`, color: '#ff7fb2' },
     { text: `${COUNTS.corners} CORNERS`, color: '#8ff3ff' },
+    { text: `${COUNTS.shortcuts} SHORTCUTS`, color: '#ffe14a' },
     { text: `${COUNTS.cupRounds}-ROUND CUP`, color: '#b6ff6b' },
   ];
   let cx = x;
@@ -198,7 +201,7 @@ function drawPills(ctx, x, y, time) {
 }
 
 /** Title / intro over the live track scene. */
-export function drawTitle(ctx, selectedTrack, time) {
+export function drawTitle(ctx, selectedTrack, time, mirror = false) {
   // Dim the live scene behind the UI so every line of text stays clean, then shade the left.
   ctx.fillStyle = 'rgba(8,5,20,0.46)';
   ctx.fillRect(0, 0, W, H);
@@ -270,8 +273,8 @@ export function drawTitle(ctx, selectedTrack, time) {
   // 3-line story.
   const storyFont = `600 19px ${FONT_LABEL}`;
   const story = [
-    'Sunset falls on Volcano Island. Eight circuits, sixteen racers, twelve wild items.',
-    'Drift the bends, smash ? boxes and rocket past fifteen rivals for the GP crown.',
+    'Volcano Island Kart GP — 8 tracks, 16 layouts, 16 racers, 12 items, 96 named corners, 24 shortcuts, 8-round championship cup.',
+    'Drift the bends, smash ? boxes, draft rivals and rocket past fifteen rivals for the GP crown.',
     'Sakura shrines, neon harbors and mirage dunes are all waiting on the grid tonight.',
   ];
   ctx.save();
@@ -304,13 +307,13 @@ export function drawTitle(ctx, selectedTrack, time) {
   const ruleFont = `600 17px ${FONT_LABEL}`;
   const col1 = [
     'Drive: ↑/W gas · ↓/S brake · ←→/A D steer',
-    'SHIFT hold drift · SPACE/E item',
+    'SHIFT hold drift (blue/orange/purple tiers) · SPACE/E item',
     'P pause · R restart · M mute · H help',
   ];
   const col2 = [
-    'Drift: hold SHIFT, release for mini-turbo.',
+    'Drift: hold SHIFT, release for tiered boost.',
+    'Slipstream: draft rivals for burst · shortcuts skip ahead.',
     '? boxes give items · blue pads boost.',
-    'Hits spin you once, then you respawn.',
   ];
   ctx.save();
   ctx.font = ruleFont;
@@ -318,14 +321,26 @@ export function drawTitle(ctx, selectedTrack, time) {
     // two-column rules text drawn below
     const ly2 = boxY + 54 + i * 25;
     txt(ctx, col1[i], lx + 16, ly2, ruleFont, '#f4ecff', 'left', 'rgba(10,6,20,0.95)', 3);
-    txt(ctx, col2[i], lx + 340, ly2, ruleFont, '#f4ecff', 'left', 'rgba(10,6,20,0.95)', 3);
+    txt(ctx, col2[i], lx + 380, ly2, ruleFont, '#f4ecff', 'left', 'rgba(10,6,20,0.95)', 3);
   }
   ctx.restore();
-  txt(ctx, 'Fairness: AI rubber-banding is capped — clean lines and drift boosts win.', lx + 16, boxY + boxH - 18, `700 17px ${FONT_LABEL}`, '#8ff3ff', 'left', 'rgba(10,6,20,0.95)', 3);
+  txt(ctx, 'Fairness: AI rubber-banding is capped — clean lines, drift boosts, slipstream and shortcuts win.', lx + 16, boxY + boxH - 18, `700 17px ${FONT_LABEL}`, '#8ff3ff', 'left', 'rgba(10,6,20,0.95)', 3);
 
   // Footer lines (left).
   txt(ctx, 'Desktop Chrome · keyboard + mouse · offline · no network requests', lx, 612, `600 17px ${FONT_LABEL}`, '#d9d0ee', 'left', 'rgba(10,6,20,0.95)', 3);
   txt(ctx, 'Original art, sound & names, all drawn and synthesized in code.', lx, 636, `600 17px ${FONT_LABEL}`, '#d9d0ee', 'left', 'rgba(10,6,20,0.95)', 3);
+
+  // Mirror toggle button (top right).
+  const mt = TITLE_LAYOUT.mirrorToggle;
+  ctx.save();
+  rr(ctx, mt.x, mt.y, mt.w, mt.h, 12);
+  ctx.fillStyle = mirror ? 'rgba(120,80,255,0.35)' : 'rgba(14,10,28,0.92)';
+  ctx.fill();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = mirror ? '#b07bff' : 'rgba(255,255,255,0.3)';
+  ctx.stroke();
+  ctx.restore();
+  txt(ctx, mirror ? 'MIRROR: ON' : 'MIRROR: OFF', mt.x + mt.w / 2, mt.y + 26, `700 20px ${FONT_LABEL}`, mirror ? '#d8b4ff' : '#fff8ea', 'center', 'rgba(10,6,20,0.95)', 4);
 
   // Right column: track select cards + Start.
   const rx = 684;
@@ -609,6 +624,7 @@ export function drawResults(ctx, race, time) {
       msg = pEntry.position === 1 ? 'YOU WON THE GRAND PRIX!' : `YOU FINISHED P${pEntry.position} OF ${COUNTS.racers}`;
     }
     txt(ctx, msg, 336, 626, `400 30px ${FONT_DISPLAY}`, pEntry.position === 1 ? '#ffe14a' : '#fff8ea', 'center', 'rgba(10,6,20,0.95)', 7);
+    txt(ctx, `SHORTCUTS ${race.shortcutsTaken || 0}/9 · BEST LAP ${pEntry.bestLap ? formatTime(pEntry.bestLap) : '--:--.--'}`, 336, 652, `700 18px ${FONT_LABEL}`, '#8ff3ff', 'center', 'rgba(10,6,20,0.95)', 4);
   }
 
   // Results table (right).

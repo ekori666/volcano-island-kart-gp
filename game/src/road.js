@@ -172,7 +172,8 @@ export function renderWorld(ctx, race) {
   }
 
   // Backdrop.
-  const parallax = -(player.x * 55 + (baseSeg.curve || 0) * 26);
+  const mirror = !!race.mirror;
+  const parallax = -(player.x * 55 + (mirror ? -(baseSeg.curve || 0) : (baseSeg.curve || 0)) * 26);
   drawBackdrop(ctx, track, time, parallax);
 
   // Project every visible segment once.
@@ -189,7 +190,7 @@ export function renderWorld(ctx, race) {
     projectPoint(p2.screen, seg.p2.world.y, z2, curveX + curveDX - camXBase, camY, ROAD_WIDTH);
     projected[n] = { seg, it: p1.screen, ot: p2.screen, xAt: curveX, dxAt: curveDX, z1, n };
     curveX += curveDX;
-    curveDX += seg.curve;
+    curveDX += mirror ? -seg.curve : seg.curve;
   }
 
   // Road, far to near.
@@ -303,11 +304,46 @@ export function renderWorld(ctx, race) {
   for (let n = 0; n <= DRAW_DISTANCE; n += 1) {
     const pr = projected[n];
     if (pr.z1 <= 40) continue;
+    // Shortcut gate sign.
+    if (pr.seg.shortcut) {
+      const sc = pr.seg.shortcut;
+      const so = mirror ? -sc.x : sc.x;
+      const baseX = pr.it.x + so * pr.it.w;
+      const size = pr.it.w * 0.9;
+      if (size >= 2.5 && baseX >= -size * 6 && baseX <= W + size * 6) {
+        objects.push({ depth: pr.z1, draw: () => {
+          ctx.save();
+          ctx.translate(baseX, pr.it.y);
+          ctx.scale(size / 40, size / 40);
+          ctx.fillStyle = 'rgba(20,40,80,0.85)';
+          ctx.fillRect(-28, -46, 56, 62);
+          ctx.strokeStyle = '#8ff3ff';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(-28, -46, 56, 62);
+          ctx.fillStyle = '#8ff3ff';
+          ctx.font = '700 12px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('SHORTCUT', 0, -26);
+          // chevron
+          ctx.beginPath();
+          ctx.moveTo(-12, 4);
+          ctx.lineTo(0, -6);
+          ctx.lineTo(12, 4);
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = '#ffe14a';
+          ctx.stroke();
+          ctx.restore();
+        } });
+      }
+    }
+
     const sprites = pr.seg.sprites;
     if (sprites.length === 0) continue;
     for (let s = 0; s < sprites.length; s += 1) {
       const sprite = sprites[s];
-      const baseX = pr.it.x + sprite.offset * pr.it.w;
+      const so = mirror ? -sprite.offset : sprite.offset;
+      const baseX = pr.it.x + so * pr.it.w;
       const depth = pr.z1;
       if (sprite.type === 'gantry') {
         objects.push({ depth, draw: () => drawGantry(ctx, pr.it.x, pr.it.y, pr.it.w, track, time) });
@@ -410,6 +446,24 @@ export function renderWorld(ctx, race) {
 
   // Ambient motes: lava embers at sunset/night, sea sparkle by day.
   drawAmbient(ctx, track, time, playerZ);
+
+  // Slipstream wind lines when drafting.
+  if (race.player.slipstream > 0.35) {
+    ctx.save();
+    const a = Math.min(1, (race.player.slipstream - 0.35) / 0.65);
+    ctx.globalAlpha = a * 0.8;
+    ctx.strokeStyle = '#bfe9ff';
+    ctx.lineWidth = 3;
+    for (let i = 0; i < 6; i += 1) {
+      const y = 520 + i * 28 + Math.sin(time * 8 + i) * 6;
+      const x0 = 560 + i * 18;
+      ctx.beginPath();
+      ctx.moveTo(x0, y);
+      ctx.lineTo(x0 + 120 + i * 10, y + Math.sin(time * 6 + i) * 4);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
 
   // Big foreground player kart.
   drawPlayerKart(ctx, race, time, pal);

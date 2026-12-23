@@ -1,4 +1,4 @@
-# Volcano Island Kart GP — 8 tracks · 16 racers · 12 items · 96 named corners · 8-round championship cup
+# Volcano Island Kart GP — 8 tracks, 16 layouts, 16 racers, 12 items, 96 named corners, 24 shortcuts, 8-round championship cup
 
 [![make.fun competition badge](https://make.fun/badge/best-kart-racer-game-20261222-1600.svg)](https://make.fun/c/best-kart-racer-game-20261222-1600)
 [![make.fun rank badge](https://make.fun/badge/best-kart-racer-game-20261222-1600/ekori666/volcano-island-kart-gp/rank.svg)](https://make.fun/c/best-kart-racer-game-20261222-1600)
@@ -11,7 +11,7 @@ An original offline kart racer for the make.fun bounty
 
 Sunset falls on Volcano Island. Race three laps against fifteen AI rivals across eight original
 circuits — **Volcano Island**, **Coral Coast**, **Ember Night GP**, **Jungle Falls**, **Crystal Lava Tube**, **Sakura Shrine**, **Neon Harbor** and **Mirage Dunes**.
-Drift through 96 named corners to charge a mini-turbo, smash `?` boxes for twelve items, hit boost pads, and
+Drift through 96 named corners to charge a tiered mini-turbo, smash `?` boxes for twelve items, draft rivals for slipstream, take 24 shortcuts, hit boost pads, and
 cross the checkered gantry first. The whole world is drawn procedurally on Canvas 2D with a
 pseudo-3D segmented road, and every sound is synthesized with WebAudio — no images, audio files
 or network requests.
@@ -28,7 +28,7 @@ or network requests.
 - Drift charge -> mini-turbo on release, boost pads, off-road slowdown, barriers, spin-outs with
   respawn, lap timer and best lap, live position 1–16, minimap with 16 dots, countdown start,
   pause/help, restart, mute and a podium/results screen for all 12 racers with times.
-- The marketed numbers (8 tracks, 16 racers, 12 items, 96 named corners, 8-round championship cup, 3 laps) are asserted in
+- The marketed numbers (8 tracks, 16 layouts, 16 racers, 12 items, 96 named corners, 24 shortcuts, 8-round championship cup, 3 laps) are asserted in
   `game/src/data.js` and `game/src/config.js` against the real content arrays.
 
 ## Controls
@@ -47,7 +47,7 @@ or network requests.
 | `M` | Mute / unmute |
 | Mouse | Choose track card, Start, Resume, Race Again, Track Select |
 
-Fairness: AI rubber-banding is capped — clean lines and drift boosts win.
+Fairness: AI rubber-banding is capped — clean lines, drift boosts, slipstream and shortcuts win.
 
 ## Repository layout
 
