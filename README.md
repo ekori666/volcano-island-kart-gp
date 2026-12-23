@@ -1,4 +1,4 @@
-# Volcano Island Kart GP — 5 tracks · 12 racers · 8 items · championship cup
+# Volcano Island Kart GP — 8 tracks · 16 racers · 12 items · 96 named corners · 8-round championship cup
 
 [![make.fun competition badge](https://make.fun/badge/best-kart-racer-game-20261222-1600.svg)](https://make.fun/c/best-kart-racer-game-20261222-1600)
 [![make.fun rank badge](https://make.fun/badge/best-kart-racer-game-20261222-1600/ekori666/volcano-island-kart-gp/rank.svg)](https://make.fun/c/best-kart-racer-game-20261222-1600)
@@ -9,27 +9,26 @@ An original offline kart racer for the make.fun bounty
 
 ## Description
 
-Sunset falls on Volcano Island. Race three laps against eleven AI rivals across five original
-circuits — **Volcano Island** (sunset volcano, palms, tiki statues, lava falls), **Coral Coast**
-(bright day beach and boardwalk), **Ember Night GP** (night run with lava glow and fireflies),
-**Jungle Falls** (lush river and waterfall) and **Crystal Lava Tube** (bright crystal cavern).
-Drift through bends to charge a mini-turbo, smash `?` boxes for six items, hit boost pads, and
+Sunset falls on Volcano Island. Race three laps against fifteen AI rivals across eight original
+circuits — **Volcano Island**, **Coral Coast**, **Ember Night GP**, **Jungle Falls**, **Crystal Lava Tube**, **Sakura Shrine**, **Neon Harbor** and **Mirage Dunes**.
+Drift through 96 named corners to charge a mini-turbo, smash `?` boxes for twelve items, hit boost pads, and
 cross the checkered gantry first. The whole world is drawn procedurally on Canvas 2D with a
 pseudo-3D segmented road, and every sound is synthesized with WebAudio — no images, audio files
 or network requests.
 
 ## What is in the game
 
-- **5 tracks**, each 3 laps with its own palette, curves, hills, roadside props and minimap.
-- **12 racers** — you (KOA) plus 11 AI rivals with distinct colors, names, skills and mild,
+- **8 tracks**, each 3 laps with its own palette, curves, hills, roadside props and minimap.
+- **16 racers** — you (KOA) plus 15 AI rivals with distinct colors, names, skills and mild,
   capped rubber-banding.
-- **8 items** from `?` boxes: Meteor Boost, Coconut Peel, Homing Conch, Tiki Star, Storm Spark,
-  Lava Bomb, Ghost Phase and Triple Boost.
-- **Championship Cup** mode races all 5 tracks with points and a final podium.
+- **12 items** from `?` boxes: Meteor Boost, Coconut Peel, Homing Conch, Tiki Star, Storm Spark,
+  Lava Bomb, Ghost Phase, Triple Boost, Triple Shells, Star Shield, Banana Peel and Lightning Slow-all.
+- **8-round Championship Cup** mode races all 8 tracks with points and a final podium.
+- **96 named corners** with HUD corner-name toasts.
 - Drift charge -> mini-turbo on release, boost pads, off-road slowdown, barriers, spin-outs with
-  respawn, lap timer and best lap, live position 1–8, minimap with 8 dots, countdown start,
+  respawn, lap timer and best lap, live position 1–16, minimap with 16 dots, countdown start,
   pause/help, restart, mute and a podium/results screen for all 12 racers with times.
-- The marketed numbers (5 tracks, 12 racers, 8 items, championship cup, 3 laps) are asserted in
+- The marketed numbers (8 tracks, 16 racers, 12 items, 96 named corners, 8-round championship cup, 3 laps) are asserted in
   `game/src/data.js` and `game/src/config.js` against the real content arrays.
 
 ## Controls

@@ -19,6 +19,10 @@ export const RACERS = [
   { id: 'piko', name: 'PIKO', role: 'Wind Catcher', color: '#9fd3ff', dark: '#2a6fa0', trim: '#e8f7ff', helmet: '#fbfeff', number: 14, skill: 0.962 },
   { id: 'suri', name: 'SURI', role: 'Crystal Ace', color: '#c9a6ff', dark: '#5a33a0', trim: '#f0e6ff', helmet: '#faf6ff', number: 27, skill: 0.981 },
   { id: 'kaleo', name: 'KALEO', role: 'Jungle Scout', color: '#ff9f43', dark: '#8a4a00', trim: '#ffe7c9', helmet: '#fff8ee', number: 51, skill: 0.92 },
+  { id: 'sakura', name: 'SAKURA', role: 'Shrine Maiden', color: '#ff8ad8', dark: '#8f1654', trim: '#ffe0f2', helmet: '#fff0f8', number: 16, skill: 0.966 },
+  { id: 'neon', name: 'NEON', role: 'Harbor Flash', color: '#22d3ee', dark: '#0a6172', trim: '#d5fbff', helmet: '#effdff', number: 64, skill: 0.975 },
+  { id: 'mirage', name: 'MIRAGE', role: 'Dune Phantom', color: '#f6c453', dark: '#8a5c00', trim: '#fff4c9', helmet: '#fffbe8', number: 91, skill: 0.95 },
+  { id: 'comet', name: 'COMET', role: 'Cup Contender', color: '#7be07b', dark: '#2f6b2f', trim: '#d8ffd8', helmet: '#f6fff6', number: 77, skill: 0.945 },
 ];
 
 /** The 8 items. Names, art and effects are original to this game. */
@@ -31,6 +35,10 @@ export const ITEMS = [
   { id: 'bomb', name: 'Lava Bomb', blurb: 'Blasts nearby racers', color: '#ff4a1f', glow: '#ffd0a8' },
   { id: 'ghost', name: 'Ghost Phase', blurb: 'Invulnerable + speed', color: '#9de7ff', glow: '#e8fbff' },
   { id: 'triple', name: 'Triple Boost', blurb: 'Three boost surges', color: '#b6ff6b', glow: '#e8ffc2' },
+  { id: 'tripleShell', name: 'Triple Shells', blurb: 'Three homing conches', color: '#ff7fb2', glow: '#ffd6ea' },
+  { id: 'starShield', name: 'Star Shield', blurb: 'Shield + speed burst', color: '#ffe14a', glow: '#fff7c2' },
+  { id: 'banana', name: 'Banana Peel', blurb: 'Drop a peel trap', color: '#f6c453', glow: '#fff4c9' },
+  { id: 'lightning', name: 'Lightning Slow-all', blurb: 'Slows all rivals', color: '#6fd6ff', glow: '#e0f8ff' },
 ];
 
 /** Palette + layout designs for the 5 tracks. */
@@ -50,12 +58,13 @@ export const TRACK_DEFS = [
     curve: { k1: 5, k2: 11, a1: 1.75, a2: 0.8, p1: 0.6, p2: 2.1 },
     hills: { k1: 2, k2: 5, a1: 1250, a2: 520, p1: 0.4, p2: 1.7 },
     props: ['palm', 'tiki', 'rock', 'lavaRock', 'brazier'],
+    cornerNames: ['TIKI HAIRPIN','CALDERA BEND','LAVA DROP','ASH CHICANE','SUNSET SWEEP','CRATER KINK','MAGMA DIVE','EMBER EXIT','HOT SPRINGS','PUMICE TWIST','SMOKE CURVE','CROWN JUMP'],
     palette: {
       skyTop: '#241050', skyMid: '#a52d63', skyLow: '#ff9d45', horizon: '#ffd27d',
       sun: '#fff1a8', sunGlow: '#ff9a3c', cloud: '#ff8a70', cloudShade: '#7a2c6b',
       mountainFar: '#6c2a6b', mountainNear: '#43183f',
       seaBand: '#b23a66', seaShine: '#ffd08a',
-      groundA: '#8a4a2c', groundB: '#71391f', groundLight: '#a86033',
+      groundA: '#2a1e1a', groundB: '#241a16', groundLight: '#332620',
       rumbleA: '#ffc93d', rumbleB: '#dd3f2c', roadA: '#3b2b42', roadB: '#33243a',
       lane: '#ffe6a8', edge: '#ff7a3a', fog: '#ff9a5e',
       smoke: '#7b4462', lava: '#ff6a12', lavaGlow: '#ffd24a', accent: '#ffb02e',
@@ -76,6 +85,7 @@ export const TRACK_DEFS = [
     curve: { k1: 4, k2: 9, a1: 1.38, a2: 0.6, p1: 2.2, p2: 0.3 },
     hills: { k1: 2, k2: 4, a1: 680, a2: 330, p1: 1.1, p2: 2.6 },
     props: ['palm', 'coral', 'pierPost', 'hut', 'rock'],
+    cornerNames: ['REEF RUN','PALM BEND','TIDE SWEEP','BOARDWALK KINK','LIGHTHOUSE HAIRPIN','SANDY CHICANE','WAVE DROP','SUNNY EXIT','SHELL CURVE','CURRENT TWIST','BLUE LAGOON','FINISH STRAIGHT'],
     palette: {
       skyTop: '#1584e8', skyMid: '#4fc3ff', skyLow: '#fff5c8', horizon: '#e9fbff',
       sun: '#fff7b8', sunGlow: '#ffe066', cloud: '#ffffff', cloudShade: '#bfe3f5',
@@ -102,6 +112,7 @@ export const TRACK_DEFS = [
     curve: { k1: 7, k2: 13, a1: 1.9, a2: 0.85, p1: 1.4, p2: 3.2 },
     hills: { k1: 3, k2: 6, a1: 1400, a2: 560, p1: 0.9, p2: 2.4 },
     props: ['obsidian', 'palmDark', 'lavaRock', 'tiki', 'brazier'],
+    cornerNames: ['NIGHT HAIRPIN','GLOW BEND','CINDER CHICANE','MAGMA SWEEP','OBSIDIAN KINK','MAGMA DROP','GLOW EXIT','OBSIDIAN TWIST','NIGHTFALL CURVE','CINDER JUMP','SHADOW SWEEP','FINAL FLAME'],
     palette: {
       skyTop: '#070418', skyMid: '#1a0b3d', skyLow: '#53165e', horizon: '#ff8a3c',
       sun: '#f6ecca', sunGlow: '#8f6bff', cloud: '#3b2563', cloudShade: '#1b1040',
@@ -128,6 +139,7 @@ export const TRACK_DEFS = [
     curve: { k1: 6, k2: 10, a1: 1.55, a2: 0.72, p1: 0.9, p2: 2.8 },
     hills: { k1: 3, k2: 5, a1: 760, a2: 400, p1: 0.6, p2: 1.9 },
     props: ['palm', 'coral', 'pierPost', 'hut', 'waterfall', 'flag'],
+    cornerNames: ['RIVER BEND','FALLS HAIRPIN','VINE CHICANE','CANOPY SWEEP','WATER DROP','BRIDGE KINK','FERN TWIST','JUNGLE EXIT','MONKEY CURVE','MOSS SWEEP','RAPID DIVE','GREEN FINISH'],
     palette: {
       skyTop: '#6dd6ff', skyMid: '#a8f0c8', skyLow: '#fff7c8', horizon: '#e9fbff',
       sun: '#fff7b8', sunGlow: '#ffe066', cloud: '#ffffff', cloudShade: '#cfeee0',
@@ -162,8 +174,90 @@ export const TRACK_DEFS = [
       groundA: '#6b5aa0', groundB: '#554580', groundLight: '#9a86d6',
       rumbleA: '#ff5a4f', rumbleB: '#fff6e8', roadA: '#4a4268', roadB: '#3f395c',
       lane: '#ffffff', edge: '#ffe9a8', fog: '#e8d8ff',
-      smoke: '#e8d8ff', lava: '#ff8a1f', lavaGlow: '#ffd24a', accent: '#b07bff',
+      smoke: '#e8d8ff',       lava: '#ff8a1f', lavaGlow: '#ffd24a', accent: '#b07bff',
     },
+    cornerNames: ['CRYSTAL HAIRPIN','TUBE BEND','PRISM SWEEP','GLOW CHICANE','CAVERN KINK','SHARD DROP','NEON EXIT','FACET TWIST','LUMINA CURVE','QUARTZ SWEEP','TUNNEL DIVE','CRYSTAL FINISH'],
+  },
+  {
+    id: 'sakura',
+    name: 'Sakura Shrine',
+    tagline: 'Dawn pink torii and cherry run',
+    laps: LAPS,
+    length: 1480,
+    seed: 61,
+    night: false,
+    skyType: 'day',
+    volcano: false,
+    falls: 'waterfall',
+    accent: '#ff7fb2',
+    curve: { k1: 5, k2: 10, a1: 1.5, a2: 0.7, p1: 0.8, p2: 2.3 },
+    hills: { k1: 2, k2: 4, a1: 720, a2: 360, p1: 0.7, p2: 2.0 },
+    props: ['palm', 'tiki', 'rock', 'stand', 'flag', 'hut'],
+    palette: {
+      skyTop: '#ffb3d9', skyMid: '#ffd9ec', skyLow: '#fff1f7', horizon: '#ffe6f2',
+      sun: '#fff7b8', sunGlow: '#ffd2e8', cloud: '#ffffff', cloudShade: '#f3d6e8',
+      mountainFar: '#c78ab0', mountainNear: '#8a5a7a',
+      seaBand: '#ff9fc7', seaShine: '#ffe6f2',
+      groundA: '#f2c7d8', groundB: '#e6b0c8', groundLight: '#ffe0ee',
+      rumbleA: '#ff5a4f', rumbleB: '#fff6e8', roadA: '#4a4268', roadB: '#3f395c',
+      lane: '#ffffff', edge: '#ffe9a8', fog: '#fde2f0',
+      smoke: '#fde2f0', lava: '#ff7fb2', lavaGlow: '#ffd6ea', accent: '#ff7fb2',
+    },
+    cornerNames: ['TORII HAIRPIN','BLOSSOM BEND','SHRINE SWEEP','CHERRY CHICANE','PAGODA KINK','PETAL DROP','DAWN EXIT','BLOSSOM TWIST','LANTERN CURVE','SAKURA SWEEP','GATE DIVE','SPRING FINISH'],
+  },
+  {
+    id: 'neon',
+    name: 'Neon Harbor',
+    tagline: 'Teal night waterfront neon run',
+    laps: LAPS,
+    length: 1500,
+    seed: 71,
+    night: true,
+    skyType: 'night',
+    volcano: false,
+    falls: 'waterfall',
+    accent: '#22d3ee',
+    curve: { k1: 6, k2: 11, a1: 1.6, a2: 0.75, p1: 1.2, p2: 2.7 },
+    hills: { k1: 2, k2: 5, a1: 640, a2: 320, p1: 0.9, p2: 2.2 },
+    props: ['pierPost', 'hut', 'stand', 'flag', 'rock', 'coral'],
+    palette: {
+      skyTop: '#061828', skyMid: '#0f3a5a', skyLow: '#1a6a7a', horizon: '#22d3ee',
+      sun: '#e0f8ff', sunGlow: '#22d3ee', cloud: '#1a4a6a', cloudShade: '#0a2a40',
+      mountainFar: '#0f2a3a', mountainNear: '#0a1a2a',
+      seaBand: '#0a3a5a', seaShine: '#22d3ee',
+      groundA: '#1a2a3a', groundB: '#12202e', groundLight: '#2a3a4a',
+      rumbleA: '#ff3b30', rumbleB: '#fff6e8', roadA: '#2a3040', roadB: '#222838',
+      lane: '#e0f8ff', edge: '#22d3ee', fog: '#1a4a6a',
+      smoke: '#1a4a6a', lava: '#22d3ee', lavaGlow: '#b8f6ff', accent: '#22d3ee',
+    },
+    cornerNames: ['HARBOR HAIRPIN','NEON BEND','DOCK SWEEP','CRANE CHICANE','REFLECTION KINK','WATERFRONT DROP','NIGHT EXIT','SIGN TWIST','PIER CURVE','NEON SWEEP','HARBOR DIVE','LIGHT FINISH'],
+  },
+  {
+    id: 'mirage',
+    name: 'Mirage Dunes',
+    tagline: 'Golden desert dunes and oasis',
+    laps: LAPS,
+    length: 1520,
+    seed: 83,
+    night: false,
+    skyType: 'day',
+    volcano: false,
+    falls: 'none',
+    accent: '#f6c453',
+    curve: { k1: 4, k2: 9, a1: 1.35, a2: 0.65, p1: 1.0, p2: 2.5 },
+    hills: { k1: 2, k2: 4, a1: 820, a2: 400, p1: 0.5, p2: 1.8 },
+    props: ['rock', 'tiki', 'stand', 'flag', 'palm'],
+    palette: {
+      skyTop: '#7fd6ff', skyMid: '#ffe2a8', skyLow: '#fff7d6', horizon: '#ffeec8',
+      sun: '#fff7b8', sunGlow: '#ffe066', cloud: '#ffffff', cloudShade: '#f5e6c8',
+      mountainFar: '#d9a86b', mountainNear: '#b8844a',
+      seaBand: '#f6c453', seaShine: '#fff1c2',
+      groundA: '#e8c98a', groundB: '#d6b06a', groundLight: '#ffe6a3',
+      rumbleA: '#ff5a4f', rumbleB: '#fff6e8', roadA: '#5a5246', roadB: '#4f473b',
+      lane: '#ffffff', edge: '#ffe9a8', fog: '#ffeec8',
+      smoke: '#ffeec8', lava: '#f6c453', lavaGlow: '#fff1c2', accent: '#f6c453',
+    },
+    cornerNames: ['DUNE HAIRPIN','OASIS BEND','SAND SWEEP','CACTUS CHICANE','MIRAGE KINK','HEAT DROP','DESERT EXIT','DUNE TWIST','SUN CURVE','GOLD SWEEP','DUNE DIVE','MIRAGE FINISH'],
   },
 ];
 
@@ -194,6 +288,15 @@ function buildMapPath(trackId) {
     } else if (trackId === 'crystal') {
       x = 0.88 * Math.cos(t) + 0.22 * Math.cos(3 * t + 0.5);
       y = 0.86 * Math.sin(t) - 0.14 * Math.sin(2 * t + 0.9);
+    } else if (trackId === 'sakura') {
+      x = 0.9 * Math.cos(t) + 0.2 * Math.cos(4 * t + 0.6);
+      y = 0.74 * Math.sin(t) + 0.18 * Math.sin(3 * t + 1.0);
+    } else if (trackId === 'neon') {
+      x = 0.94 * Math.cos(t) + 0.16 * Math.cos(2 * t + 0.8);
+      y = 0.7 * Math.sin(t) + 0.2 * Math.sin(4 * t + 0.4);
+    } else if (trackId === 'mirage') {
+      x = 0.96 * Math.cos(t) + 0.18 * Math.cos(3 * t + 1.2);
+      y = 0.82 * Math.sin(t) - 0.12 * Math.sin(2 * t + 0.7);
     } else {
       x = 0.86 * Math.cos(t) + 0.24 * Math.cos(2 * t + 1.1);
       y = 0.84 * Math.sin(t) - 0.18 * Math.sin(3 * t + 0.3);
@@ -305,6 +408,7 @@ export function buildTrack(def, index) {
     boxes,
     pads,
     mapPath: buildMapPath(def.id),
+    corners: def.cornerNames || [],
   };
 }
 
@@ -315,7 +419,10 @@ if (TRACKS.length !== COUNTS.tracks) throw new Error(`count mismatch: ${TRACKS.l
 if (RACERS.length !== COUNTS.racers) throw new Error(`count mismatch: ${RACERS.length} racers built, ${COUNTS.racers} sold`);
 if (ITEMS.length !== COUNTS.items) throw new Error(`count mismatch: ${ITEMS.length} items built, ${COUNTS.items} sold`);
 if (!RACERS.some((r) => r.role === 'YOU')) throw new Error('count mismatch: player racer missing');
-if (RACERS.filter((r) => r.role !== 'YOU').length !== COUNTS.racers - 1) throw new Error('count mismatch: expected 7 AI rivals');
+if (RACERS.filter((r) => r.role !== 'YOU').length !== COUNTS.racers - 1) throw new Error('count mismatch: expected 15 AI rivals');
+if (TRACKS.reduce((n, t) => n + (t.corners ? t.corners.length : 0), 0) !== COUNTS.corners) throw new Error('count mismatch: expected 96 named corners');
+if (new Set(TRACKS.flatMap((t) => t.corners || [])).size !== COUNTS.corners) throw new Error('count mismatch: corner names must be unique');
+if (!TRACKS.every((t) => t.corners && t.corners.length === 12)) throw new Error('count mismatch: every track must have 12 named corners');
 if (!TRACKS.every((t) => t.laps === COUNTS.laps)) throw new Error('count mismatch: every track must be 3 laps');
 if (new Set(TRACKS.map((t) => t.name)).size !== COUNTS.tracks) throw new Error('count mismatch: track names must be unique');
 if (new Set(ITEMS.map((t) => t.id)).size !== COUNTS.items) throw new Error('count mismatch: item ids must be unique');

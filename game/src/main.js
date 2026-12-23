@@ -122,6 +122,9 @@ function handleEvents(r) {
       addFlash(r, 'STORM SPARK! RIVALS SHRUNK', '#8ff3ff', 1.3);
     } else if (ev.type === 'explosion') {
       audio.boom();
+    } else if (ev.type === 'corner' && ev.racer.isPlayer) {
+      audio.pickup();
+      addFlash(race, ev.name, '#8ff3ff', 1.2);
     } else if (ev.type === 'respawn' && ev.racer.isPlayer) {
       addFlash(r, 'BACK ON TRACK', '#ffd9a0', 0.9);
     }
@@ -179,7 +182,7 @@ function onKeyDown(ev) {
     } else if (code === 'ArrowRight' || code === 'KeyD') {
       selectedTrack = (selectedTrack + 1) % TRACKS.length;
       startTitleRace(selectedTrack);
-    } else if (/^Digit[1-5]$/.test(code)) {
+    } else if (/^Digit[1-8]$/.test(code)) {
       selectedTrack = Number(code.slice(-1)) - 1;
       startTitleRace(selectedTrack);
     } else if (code === 'KeyM') toggleMute();
@@ -339,7 +342,7 @@ function runGame() {
         guard += 1;
         if (race.phase === 'finished') {
           if (race.championship && race.championship.active && !race.cupAwarded) {
-            const ptsTable = [15, 12, 10, 8, 6, 5, 4, 3, 2, 1, 1, 1];
+            const ptsTable = [15, 12, 10, 8, 6, 5, 4, 3, 2, 1, 1, 1, 1, 1, 1, 1];
             for (const entry of race.results.entries) {
               const p = ptsTable[entry.position - 1] || 1;
               race.championship.points[entry.racer.index] += p;

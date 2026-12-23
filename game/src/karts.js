@@ -105,6 +105,7 @@ export function createRace(trackIndex, seed = 1) {
     skyTime: 0,
     rng: makeRng(seed * 7919 + trackIndex * 131 + 17),
     results: null,
+    lastCorner: -1,
     driftBoosts: 0,
     itemsUsed: 0,
     overtakeCooldown: 0,
@@ -480,6 +481,18 @@ export function stepRace(race, dt, input = {}) {
   if (race.lightning) {
     race.lightning.age += dt;
     if (race.lightning.age >= race.lightning.life) race.lightning = null;
+  }
+
+  // Named-corner toast: fire once each time the player crosses into a new corner chunk.
+  if (race.phase === 'racing' && race.track.corners && race.track.corners.length) {
+    const N = race.segmentCount;
+    const playerSeg = Math.floor(((((race.player.dist % L) + L) % L)) / SEG_LEN) % N;
+    const chunks = Math.max(1, Math.floor(N / race.track.corners.length));
+    const cornerIdx = Math.min(race.track.corners.length - 1, Math.floor(playerSeg / chunks));
+    if (cornerIdx !== race.lastCorner) {
+      race.lastCorner = cornerIdx;
+      race.events.push({ type: 'corner', racer: race.player, name: race.track.corners[cornerIdx] });
+    }
   }
 
   updatePositions(race);

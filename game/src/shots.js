@@ -52,9 +52,11 @@ function findActionSpot(track, minSeg = 120) {
 function placeRivals(race, offsets, xs) {
   for (let i = 1; i < race.racers.length; i += 1) {
     const racer = race.racers[i];
-    racer.dist = race.player.dist + offsets[i - 1];
+    const off = (offsets && offsets[i - 1] !== undefined) ? offsets[i - 1] : -(i * 620);
+    const xsVal = (xs && xs[i - 1] !== undefined) ? xs[i - 1] : (i % 2 === 0 ? 0.32 : -0.32);
+    racer.dist = race.player.dist + off;
     racer.prevDist = racer.dist;
-    racer.x = xs[i - 1];
+    racer.x = xsVal;
     racer.speed = MAX_SPEED * 0.82;
     racer.spinTimer = 0;
     racer.graceTimer = 0;
@@ -93,8 +95,8 @@ function stageCover() {
 
   // 3 rivals ahead on the curve, placed clear of item boxes, name tags and HUD corners.
   placeRivals(race,
-    [1900, 2750, 3300, 3900, -900, -1450, -2000, -2550, -3100, -3650, -4200],
-    [0.7, -0.78, 0.78, 0.2, 0.36, -0.4, 0.16, -0.2, 0.44, -0.32, 0.1]);
+    [1200, 1800, 2400, 3000, 3600, 4200, -900, -1450, -2000, -2550, -3100, -3650, -4200, -4800, -5400],
+    [0.7, -0.78, 0.78, 0.2, 0.36, -0.4, 0.36, -0.4, 0.16, -0.2, 0.44, -0.32, 0.1, 0.24, -0.16]);
   // A painted boost pad strip just ahead on the left lane.
   for (let k = 10; k <= 12; k += 1) {
     race.track.segments[(seg + k) % race.track.segmentCount].pad = { x: -0.5 };
@@ -111,6 +113,7 @@ function stageCover() {
   race.phase = 'racing';
   race.goFlash = 0;
   race.boxes.forEach((b) => { b.active = true; b.timer = 0; });
+  addFlash(race, 'TIKI HAIRPIN', '#8ff3ff', 10);
   updatePositions(race);
   return { mode: 'race', race };
 }
@@ -144,7 +147,7 @@ function stageTitle() {
 
 /** SCREENSHOT 3: Coral Coast (bright day) with Tiki Star active and a Homing Conch in flight. */
 function stageCoral() {
-  const race = createRace(1, 5);
+  const race = createRace(5, 5);
   const track = race.track;
   const L = race.length;
   const spot = findActionSpot(track, 120);
@@ -156,7 +159,7 @@ function stageCoral() {
   p.speed = 10650;
   p.starTimer = 2.7;
   p.boostTimer = 0.9;
-  p.item = 'bomb';
+  p.item = 'starShield';
   p.lapTimes = [44.3];
   p.bestLap = 44.3;
   p.lastLap = 44.3;
@@ -189,8 +192,8 @@ function stageCoral() {
   race.phase = 'racing';
   race.goFlash = 0;
   race.boxes.forEach((b) => { b.active = true; b.timer = 0; });
-  addFlash(race, 'TIKI STAR!', '#ffe14a', 1.8);
-  addFlash(race, 'HOMING CONCH!', '#ff9db0', 1.5);
+  addFlash(race, 'STAR SHIELD!', '#ffe14a', 1.8);
+  addFlash(race, 'TORII HAIRPIN', '#8ff3ff', 1.8);
   addEffect(race, 'burst', p.dist % L, p.x, 0.45);
   updatePositions(race);
   return { mode: 'race', race };
@@ -201,8 +204,8 @@ function stageFinish() {
   const race = createRace(2, 7);
   const L = race.length;
   const p = race.player;
-  const times = [124.86, 125.64, 126.92, 127.35, 128.1, 129.44, 130.21, 131.57, 132.4, 133.1, 133.95, 134.7];
-  const bests = [40.22, 40.51, 41.05, 41.33, 41.8, 42.12, 42.6, 43.04, 43.5, 43.9, 44.3, 44.8];
+  const times = [124.86, 125.64, 126.92, 127.35, 128.1, 129.44, 130.21, 131.57, 132.4, 133.1, 133.95, 134.7, 135.3, 136.0, 136.7, 137.4];
+  const bests = [40.22, 40.51, 41.05, 41.33, 41.8, 42.12, 42.6, 43.04, 43.5, 43.9, 44.3, 44.8, 45.2, 45.6, 46.0, 46.4];
   race.time = 124.86;
   race.countdown = 0;
   race.phase = 'finished';
@@ -282,6 +285,7 @@ function stageJungle() {
   race.goFlash = 0;
   race.boxes.forEach((b) => { b.active = true; b.timer = 0; });
   addFlash(race, 'TRIPLE BOOST!', '#b6ff6b', 1.5);
+  addFlash(race, 'RIVER BEND', '#8ff3ff', 1.5);
   updatePositions(race);
   return { mode: 'race', race };
 }
@@ -289,6 +293,7 @@ function stageJungle() {
 /** Build the named screenshot scene (cover, title, jungle, finish). */
 export function stageShot(name) {
   if (name === 'title') return stageTitle();
+  if (name === 'coral') return stageCoral();
   if (name === 'jungle') return stageJungle();
   if (name === 'finish') return stageFinish();
   return stageCover();

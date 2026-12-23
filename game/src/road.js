@@ -206,25 +206,47 @@ export function renderWorld(ctx, race) {
     const yBot = Math.max(it.y, ot.y);
     if (yBot < -40 || yTop > H + 40) continue;
 
-    // Terrain fill for this segment row.
-    ctx.fillStyle = seg.index % 2 === 0 ? pal.groundA : pal.groundB;
+    // Terrain fill for this segment row (no alternating plank slabs).
+    ctx.fillStyle = pal.groundA;
     ctx.fillRect(0, ot.y, W, Math.max(1, it.y - ot.y + 1));
-    // Subtle lighter band close to the track shoulder.
-    quad(ctx,
-      it.x - it.w * 2.6, it.y, it.x + it.w * 2.6, it.y,
-      ot.x + ot.w * 2.6, ot.y, ot.x - ot.w * 2.6, ot.y, pal.groundLight || pal.groundA);
 
-    // Rumble strips.
-    const rumble = seg.index % 2 === 0 ? pal.rumbleA : pal.rumbleB;
+    // Rumble strips (red/white kerbs, not the old orange plank).
+    const rumble = seg.index % 2 === 0 ? '#ff3b30' : '#f4f0e6';
     quad(ctx,
       ot.x - ot.w * 1.2, ot.y, ot.x + ot.w * 1.2, ot.y,
       it.x + it.w * 1.2, it.y, it.x - it.w * 1.2, it.y, rumble);
+    // Thin black gap between kerb and road.
+    quad(ctx,
+      ot.x - ot.w * 1.03, ot.y, ot.x + ot.w * 1.03, ot.y,
+      it.x + it.w * 1.03, it.y, it.x - it.w * 1.03, it.y, '#0c0a12');
 
-    // Road surface.
+    // Road surface (asphalt).
+    const asphalt = seg.index % 2 === 0 ? '#262a30' : '#1f2228';
     quad(ctx,
       ot.x - ot.w, ot.y, ot.x + ot.w, ot.y,
       it.x + it.w, it.y, it.x - it.w, it.y,
-      seg.index % 2 === 0 ? pal.roadA : pal.roadB);
+      asphalt);
+    // Asphalt texture: subtle speckles.
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(ot.x - ot.w, ot.y);
+    ctx.lineTo(ot.x + ot.w, ot.y);
+    ctx.lineTo(it.x + it.w, it.y);
+    ctx.lineTo(it.x - it.w, it.y);
+    ctx.closePath();
+    ctx.clip();
+    for (let k = 0; k < 16; k += 1) {
+      const h = (Math.imul(seg.index * 31 + k * 17, 2654435761) >>> 0) / 4294967296;
+      const v = (Math.imul(seg.index * 13 + k * 29, 40503) >>> 0) / 4294967296;
+      const px = ot.x + (it.x - ot.x) * v + (h - 0.5) * ot.w * 0.5;
+      const py = ot.y + (it.y - ot.y) * v;
+      ctx.globalAlpha = 0.05 + h * 0.08;
+      ctx.fillStyle = h > 0.5 ? '#ffffff' : '#000000';
+      ctx.beginPath();
+      ctx.arc(px, py, Math.max(0.8, ot.w * 0.008 * (0.6 + h)), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
 
     // Edge lines.
     const edgeW = Math.max(1, 0.035);

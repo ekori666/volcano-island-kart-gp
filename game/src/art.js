@@ -1449,7 +1449,8 @@ export function drawItemIcon(ctx, cx, cy, size, id, time) {
   const s = size;
   ctx.save();
   ctx.translate(cx, cy);
-  switch (id) {
+  const drawId = id === 'tripleShell' ? 'shell' : id === 'starShield' ? 'star' : id === 'banana' ? 'peel' : id === 'lightning' ? 'bolt' : id;
+  switch (drawId) {
     case 'turbo': {
       const g = ctx.createRadialGradient(0, s * 0.12, 2, 0, s * 0.12, s * 0.5);
       g.addColorStop(0, '#fff7c2');
