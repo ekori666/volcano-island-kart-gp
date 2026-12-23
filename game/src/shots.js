@@ -95,8 +95,8 @@ function stageCover() {
 
   // 3 rivals ahead on the curve, placed clear of item boxes, name tags and HUD corners.
   placeRivals(race,
-    [1200, 1800, 2400, 3000, 3600, 4200, -900, -1450, -2000, -2550, -3100, -3650, -4200, -4800, -5400],
-    [0.7, -0.78, 0.78, 0.2, 0.36, -0.4, 0.36, -0.4, 0.16, -0.2, 0.44, -0.32, 0.1, 0.24, -0.16]);
+    [1100, 1500, 1900, 2300, 2700, 3100, -900, -1450, -2000, -2550, -3100, -3650, -4200, -4800, -5400],
+    [0.62, -0.7, 0.72, 0.18, 0.34, -0.36, 0.36, -0.4, 0.16, -0.2, 0.44, -0.32, 0.1, 0.24, -0.16]);
   // A painted boost pad strip just ahead on the left lane.
   for (let k = 10; k <= 12; k += 1) {
     race.track.segments[(seg + k) % race.track.segmentCount].pad = { x: -0.5 };

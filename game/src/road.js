@@ -206,22 +206,22 @@ export function renderWorld(ctx, race) {
     const yBot = Math.max(it.y, ot.y);
     if (yBot < -40 || yTop > H + 40) continue;
 
-    // Terrain fill for this segment row (no alternating plank slabs).
-    ctx.fillStyle = pal.groundA;
+    // Terrain fill: dark neutral shoulder, never reads as road surface.
+    ctx.fillStyle = '#15151d';
     ctx.fillRect(0, ot.y, W, Math.max(1, it.y - ot.y + 1));
 
-    // Rumble strips (red/white kerbs, not the old orange plank).
-    const rumble = seg.index % 2 === 0 ? '#ff3b30' : '#f4f0e6';
+    // Rumble strips (red/white kerbs).
+    const rumble = seg.index % 2 === 0 ? '#e8302a' : '#f2efe6';
     quad(ctx,
-      ot.x - ot.w * 1.2, ot.y, ot.x + ot.w * 1.2, ot.y,
-      it.x + it.w * 1.2, it.y, it.x - it.w * 1.2, it.y, rumble);
+      ot.x - ot.w * 1.02, ot.y, ot.x + ot.w * 1.02, ot.y,
+      it.x + it.w * 1.02, it.y, it.x - it.w * 1.02, it.y, rumble);
     // Thin black gap between kerb and road.
     quad(ctx,
-      ot.x - ot.w * 1.03, ot.y, ot.x + ot.w * 1.03, ot.y,
-      it.x + it.w * 1.03, it.y, it.x - it.w * 1.03, it.y, '#0c0a12');
+      ot.x - ot.w * 1.01, ot.y, ot.x + ot.w * 1.01, ot.y,
+      it.x + it.w * 1.01, it.y, it.x - it.w * 1.01, it.y, '#0c0a12');
 
     // Road surface (asphalt).
-    const asphalt = seg.index % 2 === 0 ? '#262a30' : '#1f2228';
+    const asphalt = seg.index % 2 === 0 ? '#2e2e38' : '#272731';
     quad(ctx,
       ot.x - ot.w, ot.y, ot.x + ot.w, ot.y,
       it.x + it.w, it.y, it.x - it.w, it.y,
@@ -257,12 +257,13 @@ export function renderWorld(ctx, race) {
       ot.x + ot.w * (0.97 - edgeW), ot.y, ot.x + ot.w * 0.97, ot.y,
       it.x + it.w * 0.97, it.y, it.x + it.w * (0.97 - edgeW), it.y, pal.edge);
 
-    // Dashed lane dividers.
+    // Dashed lane dividers + bright white centre dash.
     if (seg.index % 10 < 5) {
-      for (const laneOff of [-0.34, 0.34]) {
+      for (const laneOff of [-0.34, 0, 0.34]) {
+        const col = laneOff === 0 ? '#f4f0e6' : pal.lane;
         quad(ctx,
           ot.x + ot.w * (laneOff - 0.016), ot.y, ot.x + ot.w * (laneOff + 0.016), ot.y,
-          it.x + it.w * (laneOff + 0.016), it.y, it.x + it.w * (laneOff - 0.016), it.y, pal.lane);
+          it.x + it.w * (laneOff + 0.016), it.y, it.x + it.w * (laneOff - 0.016), it.y, col);
       }
     }
 
@@ -273,7 +274,7 @@ export function renderWorld(ctx, race) {
     }
 
     // Distance haze toward the horizon.
-    const fog = Math.pow(n / DRAW_DISTANCE, 2.1) * 0.88;
+    const fog = Math.pow(n / DRAW_DISTANCE, 2.1) * 0.62;
     if (fog > 0.02) {
       ctx.globalAlpha = fog;
       ctx.fillStyle = pal.fog;
@@ -331,7 +332,7 @@ export function renderWorld(ctx, race) {
     const pr = place(d);
     if (!pr || pr.w <= 0) continue;
     const x = pr.x + box.x * pr.w;
-    const size = Math.max(8, Math.min(82, pr.w * 0.16));
+    const size = Math.max(8, Math.min(56, pr.w * 0.12));
     const depth = d;
     objects.push({ depth, draw: () => drawItemBox(ctx, x, pr.y, size, time, pal) });
   }
@@ -364,6 +365,7 @@ export function renderWorld(ctx, race) {
   }
 
   // Rival karts.
+  const nameTags = [];
   for (const racer of race.racers) {
     if (racer.isPlayer) continue;
     const rz = ((racer.dist % L) + L) % L;
@@ -394,7 +396,7 @@ export function renderWorld(ctx, race) {
         });
         if (close && !race.hideTags) {
           const fs = Math.max(11, Math.min(20, pr.w * 0.05));
-          drawNameTag(ctx, racer, x, pr.y - kartW * 1.08, fs, racer.position === player.position - 1);
+          nameTags.push({ racer, x, y: pr.y - kartW * 1.08, fs, target: racer.position === player.position - 1 });
         }
       },
     });
@@ -402,6 +404,9 @@ export function renderWorld(ctx, race) {
 
   objects.sort((a, b) => b.depth - a.depth);
   for (let i = 0; i < objects.length; i += 1) objects[i].draw();
+
+  // Name tags drawn last so item boxes/scenery never clip them.
+  for (const t of nameTags) drawNameTag(ctx, t.racer, t.x, t.y, t.fs, t.target);
 
   // Ambient motes: lava embers at sunset/night, sea sparkle by day.
   drawAmbient(ctx, track, time, playerZ);

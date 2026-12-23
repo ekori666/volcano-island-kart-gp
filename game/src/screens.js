@@ -12,14 +12,14 @@ const H = CANVAS_H;
 /** Clickable regions shared with main.js. */
 export const TITLE_LAYOUT = {
   cards: [
-    { x: 640, y: 60, w: 150, h: 108 },
-    { x: 800, y: 60, w: 150, h: 108 },
-    { x: 960, y: 60, w: 150, h: 108 },
-    { x: 1120, y: 60, w: 150, h: 108 },
-    { x: 640, y: 178, w: 150, h: 108 },
-    { x: 800, y: 178, w: 150, h: 108 },
-    { x: 960, y: 178, w: 150, h: 108 },
-    { x: 1120, y: 178, w: 150, h: 108 },
+    { x: 640, y: 60, w: 150, h: 124 },
+    { x: 800, y: 60, w: 150, h: 124 },
+    { x: 960, y: 60, w: 150, h: 124 },
+    { x: 1120, y: 60, w: 150, h: 124 },
+    { x: 640, y: 196, w: 150, h: 124 },
+    { x: 800, y: 196, w: 150, h: 124 },
+    { x: 960, y: 196, w: 150, h: 124 },
+    { x: 1120, y: 196, w: 150, h: 124 },
   ],
   start: { x: 640, y: 300, w: 258, h: 74 },
   championship: { x: 912, y: 300, w: 258, h: 74 },
@@ -415,8 +415,14 @@ export function drawTitle(ctx, selectedTrack, time) {
   };
   drawModeButton(TITLE_LAYOUT.start, 'SINGLE RACE  ▶', '#ffb02e', '#e0345e', 'ENTER · one circuit');
   drawModeButton(TITLE_LAYOUT.championship, 'CHAMPIONSHIP  ▶', '#4fe07a', '#1f8a4f', 'all 8 tracks · points');
-  txt(ctx, 'ENTER single · C championship · ←/→ choose circuit', rx + 2, 400, `600 17px ${FONT_LABEL}`, '#fff3d6', 'left', 'rgba(10,6,20,0.95)', 3);
-  txt(ctx, 'M mute  ·  H help', rx + 2, 424, `600 16px ${FONT_LABEL}`, '#d9d0ee', 'left', 'rgba(10,6,20,0.95)', 3);
+  // Dark backdrop so no background kart sits behind the footer lines.
+  ctx.save();
+  ctx.fillStyle = 'rgba(8,5,20,0.72)';
+  rr(ctx, rx, 452, 260, 62, 12);
+  ctx.fill();
+  ctx.restore();
+  txt(ctx, 'ENTER single · C championship · ←/→ choose circuit', rx + 2, 470, `600 17px ${FONT_LABEL}`, '#fff3d6', 'left', 'rgba(10,6,20,0.95)', 3);
+  txt(ctx, 'M mute  ·  H help', rx + 2, 494, `600 16px ${FONT_LABEL}`, '#d9d0ee', 'left', 'rgba(10,6,20,0.95)', 3);
 }
 
 /** Pause + help overlay. */
@@ -507,7 +513,7 @@ export function drawResults(ctx, race, time) {
   const accent = race.track.accent;
 
   // Dark stage wash.
-  ctx.fillStyle = 'rgba(8,5,18,0.8)';
+  ctx.fillStyle = 'rgba(8,5,18,0.62)';
   ctx.fillRect(0, 0, W, H);
   const glow = ctx.createRadialGradient(W * 0.28, 330, 40, W * 0.28, 330, 520);
   glow.addColorStop(0, 'rgba(255,150,50,0.22)');
@@ -628,13 +634,13 @@ export function drawResults(ctx, race, time) {
     txt(ctx, 'BEST LAP', tx0 + 578, ty0 + 62, `700 16px ${FONT_LABEL}`, '#ffd9a0', 'right', null, 0);
   }
 
-  const rowH = 32;
+  const rowH = 28;
   for (let i = 0; i < entries.length; i += 1) {
     const e = entries[i];
     const ry = ty0 + 72 + i * rowH;
     ctx.save();
     rr(ctx, tx0 + 12, ry, tw - 24, rowH - 6, 10);
-    ctx.fillStyle = e.isPlayer ? 'rgba(255,176,46,0.22)' : i % 2 === 0 ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.02)';
+    ctx.fillStyle = e.isPlayer ? 'rgba(255,176,46,0.28)' : i % 2 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.03)';
     ctx.fill();
     if (e.isPlayer) {
       ctx.lineWidth = 2.5;
@@ -654,8 +660,8 @@ export function drawResults(ctx, race, time) {
     ctx.strokeStyle = '#1b1328';
     ctx.stroke();
     ctx.restore();
-    txt(ctx, e.name, tx0 + 88, base, `700 27px ${FONT_LABEL}`, e.isPlayer ? '#ffe14a' : '#fff8ea', 'left', 'rgba(10,6,20,0.95)', 4);
-    txt(ctx, e.isPlayer ? 'YOU' : e.role, tx0 + 158, base - 1, `600 16px ${FONT_LABEL}`, '#bfb5d6', 'left', 'rgba(10,6,20,0.95)', 3);
+    txt(ctx, e.name, tx0 + 88, base, `700 24px ${FONT_LABEL}`, e.isPlayer ? '#ffe14a' : '#fff8ea', 'left', 'rgba(10,6,20,0.95)', 4);
+    txt(ctx, e.isPlayer ? 'YOU' : e.role, tx0 + 175, base - 1, `600 15px ${FONT_LABEL}`, '#bfb5d6', 'left', 'rgba(10,6,20,0.95)', 3);
     if (isChamp) {
       txt(ctx, String(e.points), tx0 + 440, base, `700 26px ${FONT_LABEL}`, '#ffe14a', 'right', 'rgba(10,6,20,0.95)', 4);
       txt(ctx, `P${e.racePos}`, tx0 + 578, base, `600 21px ${FONT_LABEL}`, '#8ff3ff', 'right', 'rgba(10,6,20,0.95)', 3);

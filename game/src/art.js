@@ -1127,7 +1127,7 @@ export function drawKart(ctx, cx, baseY, width, racer, opts = {}) {
   suit.addColorStop(0, racer.color);
   suit.addColorStop(1, racer.dark);
   ctx.fillStyle = suit;
-  rr(ctx, -0.22 * W, -0.96 * W, 0.44 * W, 0.34 * W, 0.12 * W);
+  rr(ctx, -0.24 * W, -1.0 * W, 0.48 * W, 0.4 * W, 0.13 * W);
   ctx.fill();
   ctx.fillStyle = racer.trim;
   rr(ctx, -0.2 * W, -0.9 * W, 0.4 * W, 0.06 * W, 0.03 * W);
@@ -1172,7 +1172,7 @@ export function drawKart(ctx, cx, baseY, width, racer, opts = {}) {
   ctx.fill();
   const hx = 0;
   const hy = -0.78 * W;
-  const hr = 0.155 * W;
+  const hr = 0.17 * W;
   const hg = ctx.createRadialGradient(hx - hr * 0.35, hy - hr * 0.35, hr * 0.1, hx, hy, hr);
   hg.addColorStop(0, '#ffffff');
   hg.addColorStop(0.45, racer.helmet);

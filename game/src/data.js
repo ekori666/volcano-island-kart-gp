@@ -66,7 +66,7 @@ export const TRACK_DEFS = [
       seaBand: '#b23a66', seaShine: '#ffd08a',
       groundA: '#2a1e1a', groundB: '#241a16', groundLight: '#332620',
       rumbleA: '#ffc93d', rumbleB: '#dd3f2c', roadA: '#3b2b42', roadB: '#33243a',
-      lane: '#ffe6a8', edge: '#ff7a3a', fog: '#ff9a5e',
+      lane: '#d8d8e2', edge: '#4a4a58', fog: '#2a1a3a',
       smoke: '#7b4462', lava: '#ff6a12', lavaGlow: '#ffd24a', accent: '#ffb02e',
     },
   },
@@ -362,7 +362,7 @@ export function buildTrack(def, index) {
       seg.sprites.push({ type: 'tiki', offset: 1.5, scale: 1.05, seed: i + 1 });
     }
     if (i % 180 === 42) {
-      seg.sprites.push({ type: 'stand', offset: 2.45, scale: 1.35, seed: i });
+      seg.sprites.push({ type: 'stand', offset: 3.2, scale: 0.95, seed: i });
     }
     if (i % 60 === 20) {
       const side = (Math.floor(i / 60) % 2 === 0) ? -1 : 1;
